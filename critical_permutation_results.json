@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-08-09T23:34:10.620545",
+  "scenarios_tested": 12,
+  "results": [
+    {
+      "scenario": "Office Worker Standard",
+      "tests": {
+        "generation": {
+          "speed": {
+            "value": 0.02045726776123047,
+            "passed": true,
+            "reason": "Generation took 0.02s"
+          },
+          "convergence": {
+            "value": 93.69641929438099,
+            "passed": 

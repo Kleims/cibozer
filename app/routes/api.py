@@ -589,24 +589,8 @@ def rate_limit_check(user_id, action='api_call', limit=10, window=3600):
 def generate_meal_plan():
     """Generate a meal plan based on user preferences."""
     try:
-        # Comprehensive debug logging
-        print("\n" + "="*60)
-        print(f"[DEBUG] REQUEST RECEIVED at {datetime.now()}")
-        print(f"[DEBUG] Request method: {request.method}")
-        print(f"[DEBUG] Request URL: {request.url}")
-        print(f"[DEBUG] Request endpoint: {request.endpoint}")
-        print(f"[DEBUG] Request remote_addr: {request.remote_addr}")
-        print(f"[DEBUG] Request headers:")
-        for header, value in request.headers:
-            print(f"  {header}: {value}")
-        print(f"[DEBUG] Request content_type: {request.content_type}")
-        print(f"[DEBUG] Request mimetype: {request.mimetype}")
-        print(f"[DEBUG] Request is_json: {request.is_json}")
-        print(f"[DEBUG] Request data length: {len(request.data)} bytes")
-        print(f"[DEBUG] Request data (first 500 chars): {request.data[:500]}")
-        print(f"[DEBUG] User authenticated: {current_user.is_authenticated}")
-        print(f"[DEBUG] User email: {current_user.email if current_user.is_authenticated else 'Not authenticated'}")
-        print("="*60 + "\n")
+        # Log request details using proper logging
+        logger.debug(f"Meal plan generation request from {current_user.email if current_user.is_authenticated else 'anonymous'}")
         
         # Rate limiting
         if not current_user.is_premium() and not rate_limit_check(current_user.id, 'meal_generation'):
@@ -619,10 +603,10 @@ def generate_meal_plan():
         data = request.get_json(force=True)
         
         if not data:
-            print(f"[DEBUG] No data received. Request data: {request.data}")
+            logger.warning("No data received in meal plan request")
             return jsonify({'error': 'No data received'}), 400
         
-        print(f"[DEBUG] Successfully parsed data: {data}")
+        logger.debug("Successfully parsed meal plan request data")
         
         # Validate and sanitize input (match frontend parameter names)
         calories = data.get('calories', 2000)

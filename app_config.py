@@ -25,20 +25,25 @@ def _get_required_secret_key():
     if env_key:
         return env_key
     
-    # Check if we're in production
-    is_production = (os.getenv('FLASK_ENV') == 'production' or 
-                    not os.getenv('FLASK_DEBUG', 'False').lower() == 'true')
+    # Check if we're in production (only raise error for actual production deployments)
+    is_production = (
+        os.getenv('FLASK_ENV') == 'production' or 
+        os.getenv('RAILWAY_ENVIRONMENT') or
+        os.getenv('RENDER') or
+        os.getenv('DYNO')  # Heroku
+    )
     
     if is_production:
         raise ValueError(
             "CRITICAL: SECRET_KEY environment variable is required in production!\n"
             "Generate a secure key with: python -c \"import secrets; print(secrets.token_urlsafe(64))\"\n"
-            "Then set it in your environment: export SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key')"
+            "Then set it in your environment variables."
         )
     
-    # Only generate a key for development
+    # Generate a key for development/testing
     generated_key = secrets.token_urlsafe(32)
-    print("[WARNING] Using generated SECRET_KEY for development only - NOT for production!")
+    if os.getenv('TESTING') != 'true':  # Don't print warning during tests
+        print("WARNING: SECRET_KEY not set! Using randomly generated key. Set SECRET_KEY environment variable for production.")
     return generated_key
 
 @dataclass

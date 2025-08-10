@@ -5,7 +5,7 @@ Tests for meal plan sharing functionality
 import pytest
 from app import create_app
 from app.extensions import db
-from models import User, SharedMealPlan
+from app.models import User, SharedMealPlan
 from datetime import datetime, timedelta, timezone
 import json
 import bcrypt

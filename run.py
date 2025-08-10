@@ -24,7 +24,7 @@ if __name__ == '__main__':
     print("  Main App:    http://localhost:5001")
     print("  Admin Panel: http://localhost:5001/admin")
     print()
-    print("  Admin Login: admin / (--F#.A8xzYlTn/3")
+    print("  Configure admin credentials in .env file")
     print()
     print("Press Ctrl+C to stop the server")
     print("=" * 60 + "\n")

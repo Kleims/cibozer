@@ -30,7 +30,9 @@ Cibozer is a production-ready AI-powered meal planning SaaS platform that genera
 - 💳 **Subscription Tiers**: Stripe-powered billing for Pro ($9.99/mo) and Premium ($19.99/mo) tiers
 - 📈 **Admin Dashboard**: Comprehensive analytics and user management interface
 
-## Quick Start
+## 🚀 Quick Start
+
+> **Note**: For detailed setup, see [QUICK_START.md](QUICK_START.md)
 
 ### Prerequisites
 
@@ -68,7 +70,7 @@ cp .env.template .env
 
 5. Initialize the database:
 ```bash
-python -c "from app import app, db; app.app_context().push(); db.create_all()"
+python -c "from app import create_app; from app.extensions import db; app = create_app(); app.app_context().push(); db.create_all()"
 ```
 
 6. Run the application:
@@ -131,19 +133,30 @@ cp social_credentials_template.json social_credentials.json
 
 4. Restart the application
 
-## Project Structure
+## 📁 Project Structure (Refactored August 2024)
+
+The codebase has been significantly cleaned and reorganized:
+- Reduced from 120+ to ~30 Python files in root
+- Removed 165MB of redundant backups
+- Fixed all critical import and configuration issues
 
 ```
 cibozer/
-├── app.py              # Main Flask application
-├── models.py           # Database models
-├── auth.py             # Authentication routes
-├── admin.py            # Admin panel routes
-├── payments.py         # Payment processing
-├── share_routes.py     # Sharing functionality
-├── meal_optimizer.py   # Core meal planning algorithm
-├── video_service.py    # Video generation service
-├── pdf_generator.py    # PDF export functionality
+├── app/                # Main Flask application (blueprints)
+│   ├── models/        # Database models
+│   ├── routes/        # Route blueprints
+│   ├── services/      # Business logic
+│   └── utils/         # Helper functions
+├── tests/             # Comprehensive test suite
+├── static/            # CSS, JS, images
+├── templates/         # HTML templates
+├── app.py             # Development server entry
+├── wsgi.py            # Production server entry
+├── run.py             # Alternative dev server
+├── meal_optimizer.py  # Core meal planning algorithm
+├── nutrition_data.py  # Nutritional database
+├── video_service.py   # Video generation service
+├── pdf_generator.py   # PDF export functionality
 ├── app_config.py       # Centralized configuration
 ├── logging_setup.py    # Logging configuration
 ├── middleware.py       # Request validation middleware

@@ -5,7 +5,7 @@ import pytest
 import json
 from app import create_app
 from app.extensions import db
-from models import User
+from app.models import User
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def init_db(app):
     """Initialize database"""
     with app.app_context():
         # Import models to ensure they're registered
-        from models import User, SavedMealPlan, Payment, UsageLog
+        from app.models import User, SavedMealPlan, Payment, UsageLog
         db.create_all()
         yield db
         db.drop_all()

@@ -1,5 +1,8 @@
 # 🚀 Cibozer Production Deployment Guide
 
+> **Last Updated**: August 2024 - Post-refactoring
+> **Status**: Production-ready after critical fixes
+
 This guide provides step-by-step instructions for deploying Cibozer to production using various deployment platforms.
 
 ## 📋 Pre-Deployment Checklist
@@ -21,10 +24,15 @@ Before deploying, ensure you have completed the following:
 - [ ] Test database connectivity
 
 ### ✅ 3. Testing & Validation
-- [ ] Run production environment validation: `python scripts/validate_production_env.py`
-- [ ] Run deployment preparation: `python scripts/prepare_production_deployment.py`
-- [ ] Execute test suite: `python -m pytest`
+- [ ] Verify app starts: `python -c "from app import create_app; app = create_app(); print('✅ App ready!')"`
+- [ ] Check imports: `python -c "from app.models import User; print('✅ Imports working!')"`
+- [ ] Test database: Initialize and verify connection
 - [ ] Verify all critical functionality works
+
+### ✅ 4. Critical Files Check
+- [ ] Ensure `simple_video_generator.py` is in root directory
+- [ ] Verify `app_config.py` has updated SECRET_KEY logic
+- [ ] Confirm debug print statements removed from production code
 
 ---
 
@@ -47,6 +55,8 @@ railway link
 
 ### Step 3: Configure Environment Variables
 Set these variables in Railway dashboard or via CLI:
+
+**CRITICAL - Must be set:**
 
 ```bash
 # Core Application

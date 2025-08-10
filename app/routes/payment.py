@@ -14,7 +14,7 @@ from flask_login import login_required, current_user
 
 # Local application imports
 from app_config import get_app_config
-from models import db, User, Payment, PricingPlan
+from app.models import db, User, Payment, PricingPlan
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -381,7 +381,7 @@ def deduct_credit(user, amount=1):
 def refill_monthly_credits():
     """Refill credits for free tier users at the start of each month"""
     from datetime import datetime, timezone
-    from models import User, db
+    from app.models import User, db
     
     # Get all free tier users
     free_users = User.query.filter_by(subscription_tier='free').all()

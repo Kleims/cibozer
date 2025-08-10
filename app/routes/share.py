@@ -6,7 +6,7 @@ from flask import Blueprint, render_template, request, jsonify, redirect, url_fo
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models.user import User
-from models import SharedMealPlan
+from app.models import SharedMealPlan
 from datetime import datetime, timedelta, timezone
 import bcrypt
 import json

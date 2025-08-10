@@ -19,7 +19,11 @@ def create_admin():
         if admin:
             print(f"Admin user already exists: {admin_email}")
             # Update password just in case
-            admin.set_password(os.environ.get('ADMIN_PASSWORD', 'SecureAdminPassword123!'))
+            admin_password = os.environ.get('ADMIN_PASSWORD')
+            if not admin_password:
+                print("Error: ADMIN_PASSWORD environment variable not set")
+                sys.exit(1)
+            admin.set_password(admin_password)
             db.session.commit()
             print("Password updated successfully!")
         else:
@@ -34,16 +38,20 @@ def create_admin():
                 email_verified=True,
                 created_at=datetime.now(timezone.utc)
             )
-            admin.set_password(os.environ.get('ADMIN_PASSWORD', 'SecureAdminPassword123!'))
+            admin_password = os.environ.get('ADMIN_PASSWORD')
+            if not admin_password:
+                print("Error: ADMIN_PASSWORD environment variable not set")
+                sys.exit(1)
+            admin.set_password(admin_password)
             
             db.session.add(admin)
             db.session.commit()
             
             print(f"Admin user created successfully!")
         
-        print(f"\n✅ Admin Login Credentials:")
+        print(f"\n✅ Admin user ready!")
         print(f"   Email: {admin_email}")
-        print(f"   Password: {os.environ.get('ADMIN_PASSWORD', 'SecureAdminPassword123!')}")
+        print(f"   Password: [Set in ADMIN_PASSWORD environment variable]")
 
 if __name__ == '__main__':
     create_admin()

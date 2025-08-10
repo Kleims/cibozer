@@ -6,8 +6,8 @@ from flask_login import LoginManager
 from werkzeug.security import generate_password_hash
 
 from app.extensions import db
-from models import User, PricingPlan
-import auth
+from app.models import User, PricingPlan
+from app.routes import auth
 
 
 def create_test_app():

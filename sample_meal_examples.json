@@ -1,0 +1,411 @@
+{
+  "standard": {
+    "diet_name": "Standard Diet",
+    "meals": [
+      {
+        "meal_type": "breakfast",
+        "name": "White Rice Breakfast",
+        "ingredients": [
+          "white_rice",
+          "milk",
+          "brown_rice",
+          "pasta"
+        ],
+        "calories": 500.0,
+        "fiber": 4.8,
+        "sodium": 59.0
+      },
+      {
+        "meal_type": "lunch",
+        "name": "Beef Sirloin Lunch",
+        "ingredients": [
+          "beef_sirloin",
+          "black_beans",
+          "chicken_breast",
+          "tofu"
+        ],
+        "calories": 700.0,
+        "fiber": 13.3,
+        "sodium": 118.6
+      },
+      {
+        "meal_type": "dinner",
+        "name": "Turkey Breast Dinner",
+        "ingredients": [
+          "turkey_breast",
+          "tofu",
+          "black_beans",
+          "chicken_thigh"
+        ],
+        "calories": 700.0,
+        "fiber": 14.3,
+        "sodium": 144.9
+      },
+      {
+        "meal_type": "breakfast",
+        "name": "Whole Wheat Pasta Breakfast",
+        "ingredients": [
+          "whole_wheat_pasta",
+          "whole_wheat_pasta",
+          "brown_rice",
+          "whole_wheat_bread"
+        ],
+        "calories": 500.0,
+        "fiber": 14.3,
+        "sodium": 378.1
+      },
+      {
+        "meal_type": "lunch",
+        "name": "Chicken Breast Lunch",
+        "ingredients": [
+          "chicken_breast",
+          "tempeh",
+          "salmon",
+          "eggs"
+        ],
+        "calories": 700.0,
+        "fiber": 8.8,
+        "sodium": 276.5
+      },
+      {
+        "meal_type": "dinner",
+        "name": "Tempeh Dinner",
+        "ingredients": [
+          "tempeh",
+          "tofu",
+          "pork_chops",
+          "ground_beef"
+        ],
+        "calories": 700.0,
+        "fiber": 8.7,
+        "sodium": 134.4
+      }
+    ],
+    "summary": {
+      "average_daily": {
+        "calories": 1900.0,
+        "protein": 171.4,
+        "fat": 63.8,
+        "carbs": 163.0,
+        "fiber": 32.1,
+        "sodium": 555.8
+      },
+      "fiber_adequacy": 1.284,
+      "sodium_ratio": 0.24165217391304347
+    },
+    "health_warnings": []
+  },
+  "vegan": {
+    "diet_name": "Vegan Diet",
+    "meals": [
+      {
+        "meal_type": "breakfast",
+        "name": "Brown Rice Breakfast",
+        "ingredients": [
+          "brown_rice",
+          "whole_wheat_pasta",
+          "barley",
+          "bulgur"
+        ],
+        "calories": 500.0,
+        "fiber": 22.5,
+        "sodium": 15.0
+      },
+      {
+        "meal_type": "lunch",
+        "name": "Black Beans Lunch",
+        "ingredients": [
+          "black_beans",
+          "edamame",
+          "kidney_beans",
+          "tempeh"
+        ],
+        "calories": 700.0,
+        "fiber": 31.8,
+        "sodium": 16.3
+      },
+      {
+        "meal_type": "dinner",
+        "name": "Lentils Dinner",
+        "ingredients": [
+          "lentils",
+          "kidney_beans",
+          "chickpeas",
+          "lentils"
+        ],
+        "calories": 700.0,
+        "fiber": 37.1,
+        "sodium": 14.4
+      },
+      {
+        "meal_type": "breakfast",
+        "name": "White Bread Breakfast",
+        "ingredients": [
+          "white_bread",
+          "white_bread",
+          "oats",
+          "barley"
+        ],
+        "calories": 500.0,
+        "fiber": 13.2,
+        "sodium": 394.3
+      },
+      {
+        "meal_type": "lunch",
+        "name": "Kidney Beans Lunch",
+        "ingredients": [
+          "kidney_beans",
+          "edamame",
+          "tempeh",
+          "kidney_beans"
+        ],
+        "calories": 700.0,
+        "fiber": 31.9,
+        "sodium": 15.7
+      },
+      {
+        "meal_type": "dinner",
+        "name": "Tofu Dinner",
+        "ingredients": [
+          "tofu",
+          "black_beans",
+          "edamame",
+          "lentils"
+        ],
+        "calories": 700.0,
+        "fiber": 30.9,
+        "sodium": 20.3
+      }
+    ],
+    "summary": {
+      "average_daily": {
+        "calories": 1900.0,
+        "protein": 124.2,
+        "fat": 25.8,
+        "carbs": 311.0,
+        "fiber": 83.7,
+        "sodium": 238.0
+      },
+      "fiber_adequacy": 3.3480000000000003,
+      "sodium_ratio": 0.10347826086956521
+    },
+    "health_warnings": [
+      {
+        "level": "positive",
+        "message": "EXCELLENT: Great fiber intake (83.7g)!"
+      }
+    ]
+  },
+  "keto": {
+    "diet_name": "Ketogenic Diet",
+    "meals": [
+      {
+        "meal_type": "breakfast",
+        "name": "Almonds Breakfast",
+        "ingredients": [
+          "almonds",
+          "raspberries",
+          "blackberries",
+          "blackberries"
+        ],
+        "calories": 500.0,
+        "fiber": 20.6,
+        "sodium": 2.8
+      },
+      {
+        "meal_type": "lunch",
+        "name": "Pork Chops Lunch",
+        "ingredients": [
+          "pork_chops",
+          "broccoli",
+          "spinach",
+          "ground_beef"
+        ],
+        "calories": 700.0,
+        "fiber": 6.2,
+        "sodium": 311.7
+      },
+      {
+        "meal_type": "dinner",
+        "name": "Shrimp Dinner",
+        "ingredients": [
+          "shrimp",
+          "egg_whites",
+          "ground_turkey",
+          "kale"
+        ],
+        "calories": 700.0,
+        "fiber": 6.8,
+        "sodium": 798.4
+      },
+      {
+        "meal_type": "breakfast",
+        "name": "Cottage Cheese Breakfast",
+        "ingredients": [
+          "cottage_cheese",
+          "avocado",
+          "almonds",
+          "blackberries"
+        ],
+        "calories": 500.0,
+        "fiber": 13.9,
+        "sodium": 211.9
+      },
+      {
+        "meal_type": "lunch",
+        "name": "Broccoli Lunch",
+        "ingredients": [
+          "broccoli",
+          "spinach",
+          "tuna",
+          "chicken_thigh"
+        ],
+        "calories": 700.0,
+        "fiber": 8.2,
+        "sodium": 412.2
+      },
+      {
+        "meal_type": "dinner",
+        "name": "Broccoli Dinner",
+        "ingredients": [
+          "broccoli",
+          "shrimp",
+          "broccoli",
+          "kale"
+        ],
+        "calories": 654.0,
+        "fiber": 26.4,
+        "sodium": 756.0
+      },
+      {
+        "meal_type": "snack_1",
+        "name": "High-Fiber Blackberries Snack",
+        "ingredients": [
+          "blackberries"
+        ],
+        "calories": 43.0,
+        "fiber": 5.3,
+        "sodium": 1.0
+      }
+    ],
+    "summary": {
+      "average_daily": {
+        "calories": 1898.5,
+        "protein": 222.6,
+        "fat": 79.4,
+        "carbs": 96.6,
+        "fiber": 43.7,
+        "sodium": 1247.0
+      },
+      "fiber_adequacy": 1.7480000000000002,
+      "sodium_ratio": 0.5421739130434783
+    },
+    "health_warnings": [
+      {
+        "level": "positive",
+        "message": "EXCELLENT: Great fiber intake (43.7g)!"
+      }
+    ]
+  },
+  "mediterranean": {
+    "diet_name": "Mediterranean Diet",
+    "meals": [
+      {
+        "meal_type": "breakfast",
+        "name": "Whole Wheat Pasta Breakfast",
+        "ingredients": [
+          "whole_wheat_pasta",
+          "walnuts",
+          "avocado",
+          "brown_rice"
+        ],
+        "calories": 500.0,
+        "fiber": 9.4,
+        "sodium": 7.1
+      },
+      {
+        "meal_type": "lunch",
+        "name": "Eggs Lunch",
+        "ingredients": [
+          "eggs",
+          "salmon",
+          "lentils",
+          "pasta"
+        ],
+        "calories": 700.0,
+        "fiber": 11.2,
+        "sodium": 234.9
+      },
+      {
+        "meal_type": "dinner",
+        "name": "Brown Rice Dinner",
+        "ingredients": [
+          "brown_rice",
+          "tuna",
+          "chickpeas",
+          "chickpeas"
+        ],
+        "calories": 700.0,
+        "fiber": 20.8,
+        "sodium": 78.3
+      },
+      {
+        "meal_type": "breakfast",
+        "name": "Pasta Breakfast",
+        "ingredients": [
+          "pasta",
+          "almonds",
+          "figs",
+          "whole_wheat_pasta"
+        ],
+        "calories": 500.0,
+        "fiber": 11.9,
+        "sodium": 3.3
+      },
+      {
+        "meal_type": "lunch",
+        "name": "Black Beans Lunch",
+        "ingredients": [
+          "black_beans",
+          "chickpeas",
+          "brown_rice",
+          "chicken_breast"
+        ],
+        "calories": 700.0,
+        "fiber": 22.3,
+        "sodium": 79.7
+      },
+      {
+        "meal_type": "dinner",
+        "name": "Lentils Dinner",
+        "ingredients": [
+          "lentils",
+          "chicken_breast",
+          "chickpeas",
+          "shrimp"
+        ],
+        "calories": 700.0,
+        "fiber": 19.9,
+        "sodium": 297.2
+      }
+    ],
+    "summary": {
+      "average_daily": {
+        "calories": 1900.0,
+        "protein": 147.9,
+        "fat": 60.6,
+        "carbs": 198.1,
+        "fiber": 47.8,
+        "sodium": 350.2
+      },
+      "fiber_adequacy": 1.912,
+      "sodium_ratio": 0.1522608695652174
+    },
+    "health_warnings": [
+      {
+        "level": "positive",
+        "message": "EXCELLENT: Great fiber intake (47.8g)!"
+      }
+    ]
+  }
+}

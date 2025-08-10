@@ -237,15 +237,14 @@ def generate_meal_plan():
         print("DEBUG: About to import EnhancedMealOptimizer")
         try:
             from app.services.enhanced_meal_optimizer import EnhancedMealOptimizer
-            print("DEBUG: Import successful")
+            logger.debug("Enhanced meal optimizer import successful")
             optimizer = EnhancedMealOptimizer()
-            print(f"DEBUG: Optimizer initialized - class: {type(optimizer).__name__}")
+            logger.debug(f"Optimizer initialized: {type(optimizer).__name__}")
         except Exception as e:
-            print(f"DEBUG: Enhanced optimizer failed: {e}")
-            print("DEBUG: Falling back to old optimizer")
+            logger.info(f"Enhanced optimizer not available, using standard: {e}")
             from app.services.meal_optimizer import MealOptimizer
             optimizer = MealOptimizer()
-            print(f"DEBUG: Using fallback - class: {type(optimizer).__name__}")
+            logger.debug(f"Using optimizer: {type(optimizer).__name__}")
         
         # Generate meal plan
         meal_plan = optimizer.generate_meal_plan(
@@ -257,10 +256,7 @@ def generate_meal_plan():
             cuisine_preference=data.get('cuisine_preference')
         )
         
-        print(f"DEBUG: Generated meal plan with variety score: {meal_plan.get('variety_score', 'N/A')}")
-        if meal_plan.get('days'):
-            day1_meals = [meal['name'] for meal in meal_plan['days'][0]['meals']]
-            print(f"DEBUG: Day 1 meals: {day1_meals}")
+        logger.debug(f"Meal plan generated with variety score: {meal_plan.get('variety_score', 'N/A')}")
         
         # Deduct credits if not premium
         if not current_user.is_premium():
