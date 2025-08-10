@@ -9,11 +9,8 @@ from flask import Blueprint, request, jsonify, send_file, current_app
 from flask_login import login_required, current_user
 from sqlalchemy import text
 from app.models import User, UsageLog, SavedMealPlan
-# Import from root directory
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-import meal_optimizer
+# Consolidated imports - using services architecture
+from app.services.enhanced_meal_optimizer import EnhancedMealOptimizer as meal_optimizer
 from app.services.pdf_generator import PDFGenerator
 from app.services.video_generator import VideoGenerator
 from app.extensions import db, csrf

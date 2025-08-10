@@ -8,8 +8,8 @@ from functools import wraps
 import os
 from datetime import datetime, timezone, timedelta
 import json
-from video_service import VideoService
-import meal_optimizer as mo
+from app.services.video_generator import VideoGenerator as VideoService
+from app.services.enhanced_meal_optimizer import EnhancedMealOptimizer as mo
 import asyncio
 from app.extensions import db, csrf
 from app.models.user import User
@@ -34,9 +34,16 @@ if not ADMIN_USERNAME or not ADMIN_PASSWORD:
     ADMIN_USERNAME = 'disabled'
     ADMIN_PASSWORD = 'disabled'
 
-# Initialize services
-video_service = VideoService(upload_enabled=True)
-optimizer = mo.MealPlanOptimizer(skip_validation=True)
+# Initialize services lazily
+def get_video_service():
+    if not hasattr(get_video_service, '_instance'):
+        get_video_service._instance = VideoService()
+    return get_video_service._instance
+
+def get_optimizer():
+    if not hasattr(get_optimizer, '_instance'):
+        get_optimizer._instance = mo()
+    return get_optimizer._instance
 
 def admin_required(f):
     """Decorator to require admin authentication"""
