@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Test script to verify registration flow works properly"""
 
-import requests
 import json
-from datetime import datetime
 import sys
+from datetime import datetime
+
+import requests
 
 # Force UTF-8 encoding on Windows
-if sys.platform == 'win32':
+if sys.platform == "win32":
     import io
-    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 # Test configuration
 BASE_URL = "http://localhost:5001"
@@ -37,21 +39,23 @@ registration_data = {
     "password": TEST_PASSWORD,
     "password_confirm": TEST_PASSWORD,
     "full_name": TEST_NAME,
-    "agree_terms": "on"
+    "agree_terms": "on",
 }
 
 try:
     # Need to get CSRF token first
     session = requests.Session()
     response = session.get(f"{BASE_URL}/register")
-    
+
     # Extract CSRF token (if present)
     # For now, we'll test without CSRF
-    
+
     response = session.post(f"{BASE_URL}/register", data=registration_data, allow_redirects=False)
-    
+
     if response.status_code in [302, 303]:  # Redirect after successful registration
-        print(f"✓ Registration successful! Redirected to: {response.headers.get('Location', 'unknown')}")
+        print(
+            f"✓ Registration successful! Redirected to: {response.headers.get('Location', 'unknown')}"
+        )
     elif response.status_code == 200:
         # Check if there's an error message in the response
         if "already registered" in response.text.lower():
@@ -67,14 +71,11 @@ except Exception as e:
 
 # Test 3: Try to login with new credentials
 print("\n3. Testing login with new credentials...")
-login_data = {
-    "email": TEST_EMAIL,
-    "password": TEST_PASSWORD
-}
+login_data = {"email": TEST_EMAIL, "password": TEST_PASSWORD}
 
 try:
     response = session.post(f"{BASE_URL}/login", data=login_data, allow_redirects=False)
-    
+
     if response.status_code in [302, 303]:
         print(f"✓ Login successful! Redirected to: {response.headers.get('Location', 'unknown')}")
     else:
@@ -86,7 +87,7 @@ except Exception as e:
 print("\n4. Testing access to protected route...")
 try:
     response = session.get(f"{BASE_URL}/account")
-    
+
     if response.status_code == 200:
         print("✓ Can access account page - authentication working!")
     elif response.status_code == 302:
@@ -103,7 +104,7 @@ weak_passwords = [
     ("alllowercase123", "No uppercase letters"),
     ("ALLUPPERCASE123", "No lowercase letters"),
     ("NoNumbers!", "No numbers"),
-    ("NoSpecialChars123", "No special characters")
+    ("NoSpecialChars123", "No special characters"),
 ]
 
 for weak_pass, reason in weak_passwords:
@@ -112,12 +113,14 @@ for weak_pass, reason in weak_passwords:
         "password": weak_pass,
         "password_confirm": weak_pass,
         "full_name": "Weak Password Test",
-        "agree_terms": "on"
+        "agree_terms": "on",
     }
-    
+
     try:
         response = requests.post(f"{BASE_URL}/register", data=data)
-        if response.status_code == 200 and ("password" in response.text.lower() or "validation" in response.text.lower()):
+        if response.status_code == 200 and (
+            "password" in response.text.lower() or "validation" in response.text.lower()
+        ):
             print(f"✓ Correctly rejected weak password: {reason}")
         else:
             print(f"✗ Failed to reject weak password: {reason}")

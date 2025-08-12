@@ -1,12 +1,28 @@
 """Tests for launch_automation.py"""
 
-import pytest
 import unittest.mock as mock
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
+
+import pytest
 
 import launch_automation
-from launch_automation import LaunchAutomation
-from launch_automation import main, load_progress, save_progress, load_metrics, save_metrics, log, run_command, create_stub_script, validate_task, run_task, run_phase, update_metrics, show_status, run
+from launch_automation import (
+    LaunchAutomation,
+    create_stub_script,
+    load_metrics,
+    load_progress,
+    log,
+    main,
+    run,
+    run_command,
+    run_phase,
+    run_task,
+    save_metrics,
+    save_progress,
+    show_status,
+    update_metrics,
+    validate_task,
+)
 
 
 def test_main_success():
@@ -14,21 +30,24 @@ def test_main_success():
     result = main()
     assert result is not None
 
+
 def test_main_error_handling():
     """Test main error handling"""
     # Test with invalid inputs or mocked exceptions
     with pytest.raises((ValueError, TypeError, Exception)):
         main(None)  # or other invalid input
 
+
 def test_load_progress_success():
     """Test load_progress with valid inputs"""
     # Mock arguments
-    
+
     # Call function
     result = load_progress()
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_load_progress_error_handling():
     """Test load_progress error handling"""
@@ -36,15 +55,17 @@ def test_load_progress_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         load_progress(None)  # or other invalid input
 
+
 def test_save_progress_success():
     """Test save_progress with valid inputs"""
     # Mock arguments
-    
+
     # Call function
     result = save_progress()
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_save_progress_error_handling():
     """Test save_progress error handling"""
@@ -52,15 +73,17 @@ def test_save_progress_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         save_progress(None)  # or other invalid input
 
+
 def test_load_metrics_success():
     """Test load_metrics with valid inputs"""
     # Mock arguments
-    
+
     # Call function
     result = load_metrics()
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_load_metrics_error_handling():
     """Test load_metrics error handling"""
@@ -68,15 +91,17 @@ def test_load_metrics_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         load_metrics(None)  # or other invalid input
 
+
 def test_save_metrics_success():
     """Test save_metrics with valid inputs"""
     # Mock arguments
-    
+
     # Call function
     result = save_metrics()
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_save_metrics_error_handling():
     """Test save_metrics error handling"""
@@ -84,17 +109,19 @@ def test_save_metrics_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         save_metrics(None)  # or other invalid input
 
+
 def test_log_success():
     """Test log with valid inputs"""
     # Mock arguments
     mock_message = MagicMock()
     mock_level = MagicMock()
-    
+
     # Call function
     result = log(mock_message, mock_level)
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_log_error_handling():
     """Test log error handling"""
@@ -102,16 +129,18 @@ def test_log_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         log(None)  # or other invalid input
 
+
 def test_run_command_success():
     """Test run_command with valid inputs"""
     # Mock arguments
     mock_command = MagicMock()
-    
+
     # Call function
     result = run_command(mock_command)
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_run_command_error_handling():
     """Test run_command error handling"""
@@ -119,16 +148,18 @@ def test_run_command_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         run_command(None)  # or other invalid input
 
+
 def test_create_stub_script_success():
     """Test create_stub_script with valid inputs"""
     # Mock arguments
     mock_script_path = MagicMock()
-    
+
     # Call function
     result = create_stub_script(mock_script_path)
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_create_stub_script_error_handling():
     """Test create_stub_script error handling"""
@@ -136,16 +167,18 @@ def test_create_stub_script_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         create_stub_script(None)  # or other invalid input
 
+
 def test_validate_task_success():
     """Test validate_task with valid inputs"""
     # Mock arguments
     mock_task = MagicMock()
-    
+
     # Call function
     result = validate_task(mock_task)
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_validate_task_error_handling():
     """Test validate_task error handling"""
@@ -153,17 +186,19 @@ def test_validate_task_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         validate_task(None)  # or other invalid input
 
+
 def test_run_task_success():
     """Test run_task with valid inputs"""
     # Mock arguments
     mock_task = MagicMock()
     mock_force = MagicMock()
-    
+
     # Call function
     result = run_task(mock_task, mock_force)
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_run_task_error_handling():
     """Test run_task error handling"""
@@ -171,17 +206,19 @@ def test_run_task_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         run_task(None)  # or other invalid input
 
+
 def test_run_phase_success():
     """Test run_phase with valid inputs"""
     # Mock arguments
     mock_phase_num = MagicMock()
     mock_force = MagicMock()
-    
+
     # Call function
     result = run_phase(mock_phase_num, mock_force)
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_run_phase_error_handling():
     """Test run_phase error handling"""
@@ -189,15 +226,17 @@ def test_run_phase_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         run_phase(None)  # or other invalid input
 
+
 def test_update_metrics_success():
     """Test update_metrics with valid inputs"""
     # Mock arguments
-    
+
     # Call function
     result = update_metrics()
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_update_metrics_error_handling():
     """Test update_metrics error handling"""
@@ -205,15 +244,17 @@ def test_update_metrics_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         update_metrics(None)  # or other invalid input
 
+
 def test_show_status_success():
     """Test show_status with valid inputs"""
     # Mock arguments
-    
+
     # Call function
     result = show_status()
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_show_status_error_handling():
     """Test show_status error handling"""
@@ -221,23 +262,26 @@ def test_show_status_error_handling():
     with pytest.raises((ValueError, TypeError, Exception)):
         show_status(None)  # or other invalid input
 
+
 def test_run_success():
     """Test run with valid inputs"""
     # Mock arguments
     mock_target_phase = MagicMock()
     mock_force = MagicMock()
-    
+
     # Call function
     result = run(mock_target_phase, mock_force)
-    
+
     # Basic assertion (customize based on function)
     assert result is not None
+
 
 def test_run_error_handling():
     """Test run error handling"""
     # Test with invalid inputs or mocked exceptions
     with pytest.raises((ValueError, TypeError, Exception)):
         run(None)  # or other invalid input
+
 
 class TestLaunchAutomation:
     """Tests for LaunchAutomation class"""
@@ -324,4 +368,3 @@ class TestLaunchAutomation:
         instance = LaunchAutomation()
         result = instance.run(MagicMock(), MagicMock())
         assert result is not None
-

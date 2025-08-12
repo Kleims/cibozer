@@ -70,6 +70,12 @@ python -c "from app import create_app; from app.extensions import db; app = crea
 export ADMIN_PASSWORD=your-secure-password
 python create_admin.py
 
+# One-command development setup (recommended for new contributors)
+python setup_dev.py
+
+# Validate deployment status
+python validate_deployment.py
+
 # Run specific utility scripts
 python scripts/setup_admin.py          # Alternative admin setup
 python agents/apex.py                  # Advanced project automation
@@ -80,6 +86,9 @@ python demo_flexible_features.py      # Demo meal planning features
 ```bash
 # Run full test suite with coverage (90% requirement)
 pytest --cov=app --cov-report=html --cov-report=term-missing --cov-fail-under=90
+
+# Quick test run without coverage
+pytest -v
 
 # Run specific test file
 pytest tests/test_app.py -v
@@ -387,7 +396,6 @@ The `scripts/` directory contains 40+ automation scripts organized in 5 phases:
 - **Phase 5**: Beta recruitment, feedback systems, launch procedures
 
 ### Known Issues
-- **Branch Mismatch**: Repository is on `automated-sync-20250805-174042` branch but CI/CD expects `main` branch
 - **Video Generator**: Video generation requires `simple_video_generator.py` in root directory
 - **Werkzeug Compatibility**: Fixed in requirements.txt (Werkzeug==2.3.7) for Flask-Login compatibility
 - **GitHub Repository**: Main repository is at https://github.com/Kleims/cibozer-latest
@@ -499,3 +507,188 @@ Key endpoints to be aware of:
 - `POST /api/generate-video` - Create video content
 - `POST /auth/register` - User registration
 - `POST /payment/create-checkout-session` - Start payment flow
+
+## Autonomous Development Framework
+
+### Overview
+Cibozer includes a comprehensive autonomous development framework designed to enable continuous, self-directed development cycles with minimal human intervention. This framework follows the principles of self-healing systems, automated quality assurance, and progressive feature enhancement.
+
+### Framework Components
+
+#### Core Files
+- **PROJECT_SPEC.md**: Defines autonomous development goals, success criteria, and completion requirements
+- **AUTONOMOUS_DEV.md**: The Ultimate Claude Code Autonomous Development Prompt with Cibozer-specific adaptations
+- **scripts/autonomous_dev.py**: Orchestration engine for autonomous development workflows
+
+#### Key Features
+- **Zero-Touch Development**: Complete features from specification to deployment automatically
+- **Self-Healing System**: Automatically detect, diagnose, and fix issues as they arise
+- **Continuous Quality Assurance**: Maintain 90%+ test coverage and code quality standards
+- **Progressive Enhancement**: Performance tuning, security updates, and technical debt reduction
+
+### Autonomous Development Commands
+
+```bash
+# Run full autonomous development cycle
+python scripts/autonomous_dev.py
+
+# Limited iteration autonomous development
+python scripts/autonomous_dev.py --max-iterations 25
+
+# System health check only
+python scripts/autonomous_dev.py --health-check
+
+# Generate progress report without changes
+python scripts/autonomous_dev.py --report-only
+```
+
+### Autonomous Workflow
+
+1. **Git Repository Check**: Validate git status, branch safety, and commit configuration
+2. **System Analysis**: Analyze entire codebase and current state
+3. **Health Assessment**: Check system health, imports, database, and core functionality
+4. **Quality Validation**: Run code formatting, linting, security scans, and tests
+5. **Issue Resolution**: Automatically fix detected issues where safe
+6. **Feature Enhancement**: Identify and implement improvements
+7. **Progress Reporting**: Report status every 10 changes or 30 minutes
+8. **Completion Validation**: Verify all success criteria are met
+9. **Git Commit**: Automatically commit all changes with comprehensive message
+
+### Success Criteria
+
+The autonomous framework considers development complete when:
+- ✅ Test coverage ≥ 90%
+- ✅ All quality checks pass (Black, isort, Flake8, Bandit)
+- ✅ System health checks pass (app startup, model imports, core functionality)
+- ✅ Security scans show no high/critical vulnerabilities
+- ✅ Performance benchmarks met (<200ms response times)
+
+### Safety Protocols
+
+#### Automatic Halt Conditions
+- Test coverage drops below 85%
+- Security vulnerability detected (High/Critical)
+- Performance degradation > 25%
+- Error rate increases > 500%
+- Database connectivity issues
+- Git user configuration missing (prevents commits)
+- Working on protected branch without explicit approval
+
+#### Human Review Required
+- Database schema changes affecting > 1000 records
+- Changes to payment processing logic
+- Security-related modifications
+- Performance degradation > 10%
+- Breaking changes to external integrations
+
+### Progress Tracking
+
+The framework maintains detailed progress tracking in `autonomous_progress.json`:
+```json
+{
+  "session_start": "2025-08-12T10:00:00Z",
+  "completed_tasks": ["improve_test_coverage", "fix_quality_formatting"],
+  "current_phase": "feature_enhancement",
+  "test_coverage": 92.5,
+  "quality_score": 95,
+  "errors_fixed": 12,
+  "features_added": 3,
+  "change_count": 45
+}
+```
+
+### Integration with Existing Systems
+
+#### CI/CD Pipeline Integration
+The autonomous framework integrates with existing CI/CD pipelines:
+- Runs quality checks using the same standards as GitHub Actions
+- Maintains compatibility with existing deployment processes
+- Preserves all security and testing requirements
+
+#### Development Workflow Compatibility
+- Follows existing code style and conventions
+- Uses established testing patterns
+- Maintains blueprint architecture
+- Preserves security best practices
+
+### Autonomous Enhancement Areas
+
+#### Immediate Focus
+1. **Meal Planning Algorithm Optimization**: Enhance flexible_meal_optimizer.py performance and accuracy
+2. **User Experience Improvements**: Mobile responsiveness, loading states, error handling
+3. **Payment System Reliability**: Strengthen Stripe webhook handling and failure recovery
+4. **Performance Optimization**: Database queries, caching, frontend assets
+
+#### Continuous Improvement
+1. **Test Coverage Enhancement**: Generate comprehensive tests for undertested areas
+2. **Code Quality Maintenance**: Automated refactoring and optimization
+3. **Security Hardening**: Regular vulnerability scanning and patching
+4. **Performance Monitoring**: Automated performance regression detection
+
+### Framework Usage Examples
+
+#### Basic Autonomous Development Session
+```bash
+# Start autonomous development
+python scripts/autonomous_dev.py
+
+# Monitor progress (in another terminal)
+python scripts/autonomous_dev.py --report-only
+```
+
+#### Health Check Before Manual Development
+```bash
+# Ensure system is healthy before manual work
+python scripts/autonomous_dev.py --health-check
+echo "Exit code: $?"  # 0 = healthy, 1 = issues detected
+```
+
+#### Integration with Existing Scripts
+```bash
+# Combine with existing automation
+python scripts/autonomous_dev.py --max-iterations 10
+python launch_automation.py --phase 2
+python validate_deployment.py
+```
+
+### Monitoring and Alerting
+
+The autonomous framework provides comprehensive monitoring:
+- **Real-time Progress**: Updates every 10 changes or 30 minutes
+- **Quality Metrics**: Continuous tracking of test coverage and code quality
+- **Performance Monitoring**: Response times and resource usage
+- **Error Tracking**: Automatic detection and resolution logging
+
+### Recovery and Rollback
+
+#### Automatic Recovery
+- Revert to last known good state on critical failures
+- Automatic dependency reinstallation on import errors
+- Database reinitialization on model import failures
+
+#### Manual Rollback
+```bash
+# View autonomous development commits
+git log --grep="Autonomous development cycle"
+
+# Rollback if needed
+git revert <commit-hash>
+```
+
+### Best Practices for Autonomous Development
+
+1. **Regular Monitoring**: Check progress reports every few hours during active development
+2. **Gradual Integration**: Start with limited iterations to validate framework behavior
+3. **Quality Gates**: Never compromise on test coverage or security standards
+4. **Documentation**: Autonomous changes are logged and documented automatically
+5. **Human Oversight**: Regular review of autonomous commits and decisions
+
+### Framework Evolution
+
+The autonomous development framework is designed to learn and improve over time:
+- **Pattern Recognition**: Identifies common issues and solutions
+- **Performance Learning**: Optimizes based on historical data
+- **User Behavior Adaptation**: Adjusts based on user interaction patterns
+- **Business Logic Evolution**: Enhances features based on usage analytics
+
+This framework represents a significant advancement in automated development practices, enabling Cibozer to maintain high code quality and continuous improvement with minimal manual intervention.

@@ -7,7 +7,7 @@ test_passwords = [
     "alllowercase123",
     "ALLUPPERCASE123",
     "NoNumbers!",
-    "NoSpecialChars123"
+    "NoSpecialChars123",
 ]
 
 for password in test_passwords:

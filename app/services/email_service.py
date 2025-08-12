@@ -1,58 +1,63 @@
 """Email service for user engagement and retention."""
 
 import os
-from typing import Optional, Dict, Any
+from typing import Any, Dict, Optional
+
 from flask import current_app, render_template_string
 from flask_mail import Message
+
 from app.extensions import mail
+
 
 class EmailService:
     """Handle all email communications for user retention."""
-    
+
     def __init__(self):
         self._enabled = None  # Lazy initialization
-    
+
     def _check_email_config(self) -> bool:
         """Check if email is properly configured."""
         if not current_app:
             return False
-        required_settings = ['MAIL_SERVER', 'MAIL_USERNAME', 'MAIL_PASSWORD']
+        required_settings = ["MAIL_SERVER", "MAIL_USERNAME", "MAIL_PASSWORD"]
         return all(current_app.config.get(setting) for setting in required_settings)
-    
+
     @property
     def enabled(self) -> bool:
         """Lazy check for email configuration."""
         if self._enabled is None:
             self._enabled = self._check_email_config()
         return self._enabled
-    
-    def send_email(self, to: str, subject: str, html_body: str, text_body: Optional[str] = None) -> bool:
+
+    def send_email(
+        self, to: str, subject: str, html_body: str, text_body: Optional[str] = None
+    ) -> bool:
         """Send an email with error handling."""
         if not self.enabled:
             current_app.logger.warning("Email not configured - email not sent")
             return False
-        
+
         try:
             msg = Message(
                 subject=subject,
                 recipients=[to],
                 html=html_body,
                 body=text_body or self._html_to_text(html_body),
-                sender=current_app.config.get('MAIL_DEFAULT_SENDER')
+                sender=current_app.config.get("MAIL_DEFAULT_SENDER"),
             )
-            
+
             mail.send(msg)
             current_app.logger.info(f"Email sent successfully to {to}: {subject}")
             return True
-            
+
         except Exception as e:
             current_app.logger.error(f"Failed to send email to {to}: {str(e)}")
             return False
-    
+
     def send_welcome_email(self, user_email: str, user_name: str) -> bool:
         """Send welcome email to new user."""
         subject = "🎉 Welcome to Cibozer - Your AI Meal Planning Journey Starts Now!"
-        
+
         html_body = f"""
         <!DOCTYPE html>
         <html>
@@ -115,17 +120,19 @@ class EmailService:
         </body>
         </html>
         """
-        
+
         return self.send_email(user_email, subject, html_body)
-    
-    def send_first_meal_plan_celebration(self, user_email: str, user_name: str, meal_plan_info: Dict[str, Any]) -> bool:
+
+    def send_first_meal_plan_celebration(
+        self, user_email: str, user_name: str, meal_plan_info: Dict[str, Any]
+    ) -> bool:
         """Send celebration email after first successful meal plan generation."""
         subject = "🎉 Amazing! You just created your first meal plan!"
-        
-        days = meal_plan_info.get('days', 1)
-        calories = meal_plan_info.get('calories', 2000)
-        diet_type = meal_plan_info.get('diet_type', 'standard').title()
-        
+
+        days = meal_plan_info.get("days", 1)
+        calories = meal_plan_info.get("calories", 2000)
+        diet_type = meal_plan_info.get("diet_type", "standard").title()
+
         html_body = f"""
         <!DOCTYPE html>
         <html>
@@ -200,16 +207,16 @@ class EmailService:
         </body>
         </html>
         """
-        
+
         return self.send_email(user_email, subject, html_body)
-    
+
     def send_weekly_reminder(self, user_email: str, user_name: str, stats: Dict[str, Any]) -> bool:
         """Send weekly engagement reminder."""
         subject = "🗓️ Time for your weekly meal plan!"
-        
-        plans_created = stats.get('total_plans', 0)
-        last_login = stats.get('days_since_last_login', 0)
-        
+
+        plans_created = stats.get("total_plans", 0)
+        last_login = stats.get("days_since_last_login", 0)
+
         html_body = f"""
         <!DOCTYPE html>
         <html>
@@ -265,16 +272,18 @@ class EmailService:
         </body>
         </html>
         """
-        
+
         return self.send_email(user_email, subject, html_body)
-    
+
     def _html_to_text(self, html: str) -> str:
         """Convert HTML to plain text for email fallback."""
         # Simple HTML to text conversion
         import re
-        text = re.sub('<[^<]+?>', '', html)
-        text = re.sub(r'\s+', ' ', text)
+
+        text = re.sub("<[^<]+?>", "", html)
+        text = re.sub(r"\s+", " ", text)
         return text.strip()
+
 
 # Global email service instance
 email_service = EmailService()

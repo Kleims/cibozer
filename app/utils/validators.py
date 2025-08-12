@@ -1,6 +1,9 @@
 """Input validation utilities."""
+
 import re
-from email_validator import validate_email as _validate_email, EmailNotValidError
+
+from email_validator import EmailNotValidError
+from email_validator import validate_email as _validate_email
 
 
 def validate_email(email):
@@ -24,16 +27,16 @@ def validate_password(password):
     """
     if len(password) < 8:
         return False
-    
-    if not re.search(r'[A-Z]', password):
+
+    if not re.search(r"[A-Z]", password):
         return False
-    
-    if not re.search(r'[a-z]', password):
+
+    if not re.search(r"[a-z]", password):
         return False
-    
-    if not re.search(r'\d', password):
+
+    if not re.search(r"\d", password):
         return False
-    
+
     return True
 
 
@@ -49,34 +52,37 @@ def validate_calories(calories):
 def validate_diet_type(diet_type):
     """Validate diet type."""
     valid_diets = [
-        'standard', 'keto', 'paleo', 'vegan', 'vegetarian',
-        'mediterranean', 'low-carb', 'high-protein'
+        "standard",
+        "keto",
+        "paleo",
+        "vegan",
+        "vegetarian",
+        "mediterranean",
+        "low-carb",
+        "high-protein",
     ]
     return diet_type in valid_diets
 
 
 def validate_meal_structure(structure):
     """Validate meal structure."""
-    valid_structures = [
-        'standard', 'intermittent-fasting', 'omad', 
-        '5-small-meals', 'bodybuilder'
-    ]
+    valid_structures = ["standard", "intermittent-fasting", "omad", "5-small-meals", "bodybuilder"]
     return structure in valid_structures
 
 
 def sanitize_input(text, max_length=None):
     """Sanitize user input text."""
     if not text:
-        return ''
-    
+        return ""
+
     # Remove any potential HTML/script tags
-    text = re.sub(r'<[^>]+>', '', str(text))
-    
+    text = re.sub(r"<[^>]+>", "", str(text))
+
     # Trim whitespace
     text = text.strip()
-    
+
     # Limit length if specified
     if max_length and len(text) > max_length:
         text = text[:max_length]
-    
+
     return text
