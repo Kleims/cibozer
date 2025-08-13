@@ -18,21 +18,28 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///cibozer.db'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
-        'pool_size': 10,
-        'max_overflow': 20,  # Allow up to 30 total connections (10 + 20 overflow)
-        'pool_recycle': 3600,  # Recycle connections every hour
+        'pool_size': 20,  # Increased for better performance
+        'max_overflow': 30,  # Allow up to 50 total connections
+        'pool_recycle': 1800,  # Recycle connections every 30 minutes
         'pool_pre_ping': True,  # Verify connections before use
-        'pool_timeout': 30,  # Connection timeout in seconds
+        'pool_timeout': 20,  # Faster timeout for better responsiveness
         'pool_reset_on_return': 'commit',  # Reset connections on return
+        'echo': False,  # Disable SQL logging in production
+        'future': True,  # Use SQLAlchemy 2.0 style
         'connect_args': {
-            'timeout': 30,  # Query timeout in seconds (SQLite)
+            'timeout': 20,  # Query timeout in seconds (SQLite)
             'check_same_thread': False,  # Allow SQLite to be used across threads
-            'isolation_level': None  # Use autocommit mode for better performance
+            'isolation_level': None,  # Use autocommit mode for better performance
+            'cached_statements': 100,  # Cache prepared statements
         } if 'sqlite' in (os.environ.get('DATABASE_URL') or 'sqlite:///cibozer.db') else {
-            'connect_timeout': 30,  # Connection timeout for PostgreSQL/MySQL
+            'connect_timeout': 20,  # Connection timeout for PostgreSQL/MySQL
             'server_side_cursors': False,  # Disable server-side cursors for better timeout handling
             'pool_reset_on_return': 'commit',  # Reset connection state
-            'application_name': 'Cibozer',  # For connection identification
+            'application_name': 'Cibozer-Performance',  # For connection identification
+            'statement_timeout': 30000,  # 30 second statement timeout (PostgreSQL)
+            'tcp_keepalives_idle': 600,  # TCP keepalive settings
+            'tcp_keepalives_interval': 30,
+            'tcp_keepalives_count': 3,
         }
     }
     
@@ -66,9 +73,16 @@ class Config:
     # OpenAI configuration
     OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
     
-    # Cache configuration
-    CACHE_TYPE = 'simple'
-    CACHE_DEFAULT_TIMEOUT = 300
+    # Cache configuration - Redis for performance
+    CACHE_TYPE = 'RedisCache'
+    CACHE_REDIS_URL = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
+    CACHE_DEFAULT_TIMEOUT = 3600  # 1 hour for templates
+    
+    # Cache timeouts for different data types
+    CACHE_TIMEOUT_MEAL_TEMPLATES = 3600  # 1 hour
+    CACHE_TIMEOUT_GENERATED_PLANS = 900  # 15 minutes  
+    CACHE_TIMEOUT_USER_PREFERENCES = 1800  # 30 minutes
+    CACHE_TIMEOUT_DIET_FILTERS = 7200  # 2 hours
     
     # Logging
     LOG_TO_STDOUT = os.environ.get('LOG_TO_STDOUT', 'false').lower() in ['true', 'on', '1']

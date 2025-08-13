@@ -16,7 +16,7 @@ from app.models import SavedMealPlan, UsageLog, User
 from app.services.email_service import email_service
 
 # Consolidated imports - using services architecture
-from app.services.enhanced_meal_optimizer import EnhancedMealOptimizer as meal_optimizer
+from app.services.meal_optimizer import MealOptimizer
 from app.services.monitoring_service import monitor_errors, monitor_performance, monitoring_service
 from app.services.pdf_generator import PDFGenerator
 from app.services.video_generator import VideoGenerator
@@ -661,59 +661,30 @@ def generate_meal_plan():
         if meal_structure == "standard":
             meals_per_day = 3
 
-        # Initialize optimizer (using the global meal_optimizer module)
-        optimizer = meal_optimizer.MealPlanOptimizer(skip_validation=True)
+        # Initialize optimizer (using the consolidated service)
+        optimizer = MealOptimizer()
 
-        # Generate meal plan for each day
-        all_days = []
-        total_calories = 0
+        # Generate meal plan using the consolidated service
+        meal_plan = optimizer.generate_meal_plan(
+            target_calories=calories,
+            diet_type=diet_type,
+            meals_per_day=meals_per_day,
+            days=days,
+            restrictions=restrictions
+        )
 
-        for day_num in range(1, days + 1):
-            day_meals, metrics = optimizer.generate_single_day_plan(
-                {
-                    "diet": diet_type,
-                    "calories": calories,
-                    "pattern": meal_structure,
-                    "restrictions": restrictions,
-                    "cuisines": ["all"],
-                    "cooking_methods": ["all"],
-                    "measurement_system": "US",
-                    "allow_substitutions": True,
-                    "timestamp": datetime.now().isoformat(),
-                }
-            )
+        all_days = meal_plan.get("days", [])
+        total_calories = meal_plan.get("total_calories", 0)
 
-            # Convert day_meals dict to list of meal dictionaries
-            meals_list = list(day_meals.values())
-            day_calories = sum(meal.get("calories", 0) for meal in meals_list)
-            total_calories += day_calories
-
-            all_days.append(
-                {
-                    "day": day_num,
-                    "meals": meals_list,
-                    "total_calories": day_calories,
-                    "macros": {
-                        "protein": sum(
-                            meal.get("macros", {}).get("protein", 0) for meal in meals_list
-                        ),
-                        "carbs": sum(meal.get("macros", {}).get("carbs", 0) for meal in meals_list),
-                        "fat": sum(meal.get("macros", {}).get("fat", 0) for meal in meals_list),
-                    },
-                }
-            )
-
-        # Create meal plan structure
-        meal_plan = {
-            "days": all_days,
-            "total_calories": total_calories,
+        # Update meal plan structure to match expected format
+        meal_plan.update({
             "diet_type": diet_type,
-            "summary": {
+            "summary": meal_plan.get("summary", {
                 "total_days": days,
                 "total_meals": sum(len(day["meals"]) for day in all_days),
                 "average_daily_calories": total_calories / days if days > 0 else 0,
-            },
-        }
+            })
+        })
 
         # Fix portions to be realistic and kitchen-friendly
         realistic_plan = fix_meal_plan_portions(meal_plan, measurement_system)

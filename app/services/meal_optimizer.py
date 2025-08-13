@@ -1,17 +1,26 @@
-"""Meal optimization service."""
+"""
+Meal optimization service - backward compatibility wrapper.
 
-import random
+This service maintains backward compatibility while using the new consolidated
+meal planning service as the backend.
+"""
+
+import logging
 from typing import Any, Dict, List
 
-from app.core.nutrition_data import MEAL_DATABASE, NUTRITION_TARGETS
+from app.services.meal_planning import MealPlanningService
+from app.services.meal_planning.meal_planning_service import MealPlanRequest
+
+logger = logging.getLogger(__name__)
 
 
 class MealOptimizer:
-    """Service for generating optimized meal plans."""
+    """Service for generating optimized meal plans - backward compatibility wrapper."""
 
     def __init__(self):
-        self.meal_database = MEAL_DATABASE
-        self.nutrition_targets = NUTRITION_TARGETS
+        """Initialize with the new consolidated service."""
+        self._meal_planning_service = MealPlanningService()
+        logger.info("MealOptimizer initialized with consolidated backend")
 
     def generate_meal_plan(
         self,
@@ -36,40 +45,103 @@ class MealOptimizer:
         Returns:
             Dictionary containing the meal plan
         """
-        restrictions = restrictions or []
-        meal_plan = {"days": [], "total_calories": 0, "diet_type": diet_type, "summary": {}}
+        # Create request object for the new service
+        request = MealPlanRequest(
+            target_calories=target_calories,
+            diet_type=diet_type,
+            days=days,
+            meals_per_day=meals_per_day,
+            restrictions=restrictions or [],
+            cuisine_preference=cuisine_preference
+        )
+        
+        # Generate meal plan using the new service
+        response = self._meal_planning_service.generate_meal_plan(request)
+        
+        if response.success:
+            # Convert the new format to the legacy format for backward compatibility
+            return self._convert_to_legacy_format(response.meal_plan)
+        else:
+            # Fallback to basic meal plan on error
+            logger.warning("Meal plan generation failed: %s", response.message)
+            return self._create_fallback_meal_plan(target_calories, diet_type, days, meals_per_day)
 
-        # Calculate calories per meal
+    def _convert_to_legacy_format(self, new_meal_plan: Dict[str, Any]) -> Dict[str, Any]:
+        """Convert new meal plan format to legacy format for backward compatibility."""
+        legacy_plan = {
+            "days": [],
+            "total_calories": new_meal_plan.get("total_calories", 0),
+            "diet_type": new_meal_plan.get("diet_type", "standard"),
+            "summary": new_meal_plan.get("summary", {})
+        }
+        
+        for day_data in new_meal_plan.get("days", []):
+            legacy_day = {
+                "day": day_data.get("day", 1),
+                "meals": [],
+                "total_calories": day_data.get("total_calories", 0),
+                "macros": day_data.get("macros", {"protein": 0, "carbs": 0, "fat": 0})
+            }
+            
+            for meal_data in day_data.get("meals", []):
+                # Convert meal format
+                legacy_meal = {
+                    "name": meal_data.get("name", "Unknown Meal"),
+                    "type": meal_data.get("meal_type", "meal"),
+                    "calories": meal_data.get("calories", 0),
+                    "macros": {
+                        "protein": meal_data.get("nutrition", {}).get("protein", 0),
+                        "carbs": meal_data.get("nutrition", {}).get("carbs", 0),
+                        "fat": meal_data.get("nutrition", {}).get("fat", 0)
+                    },
+                    "ingredients": [
+                        f"{ing.get('amount', '')} {ing.get('unit', '')} {ing.get('item', '')}".strip()
+                        for ing in meal_data.get("ingredients", [])
+                    ],
+                    "instructions": meal_data.get("instructions", []),
+                    "prep_time": meal_data.get("prep_time", 15),
+                    "cook_time": 20  # Default since new format doesn't separate prep/cook
+                }
+                legacy_day["meals"].append(legacy_meal)
+            
+            legacy_plan["days"].append(legacy_day)
+        
+        return legacy_plan
+
+    def _create_fallback_meal_plan(self, target_calories: int, diet_type: str, 
+                                  days: int, meals_per_day: int) -> Dict[str, Any]:
+        """Create a basic fallback meal plan."""
         calories_per_meal = target_calories // meals_per_day
-
+        
+        meal_plan = {
+            "days": [],
+            "total_calories": 0,
+            "diet_type": diet_type,
+            "summary": {}
+        }
+        
         for day in range(1, days + 1):
             day_plan = {
                 "day": day,
                 "meals": [],
                 "total_calories": 0,
-                "macros": {"protein": 0, "carbs": 0, "fat": 0},
+                "macros": {"protein": 0, "carbs": 0, "fat": 0}
             }
-
-            # Generate meals for the day
+            
             for meal_num in range(meals_per_day):
                 meal_type = self._get_meal_type(meal_num, meals_per_day)
-                meal = self._generate_meal(
-                    calories_per_meal, diet_type, meal_type, restrictions, cuisine_preference
-                )
-
+                meal = self._create_basic_meal(calories_per_meal, meal_type)
+                
                 day_plan["meals"].append(meal)
                 day_plan["total_calories"] += meal["calories"]
-
-                # Update macros
+                
                 for macro in ["protein", "carbs", "fat"]:
                     day_plan["macros"][macro] += meal["macros"][macro]
-
+            
             meal_plan["days"].append(day_plan)
             meal_plan["total_calories"] += day_plan["total_calories"]
-
-        # Add summary
+        
         meal_plan["summary"] = self._generate_summary(meal_plan)
-
         return meal_plan
 
     def _get_meal_type(self, meal_num: int, meals_per_day: int) -> str:

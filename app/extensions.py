@@ -27,7 +27,19 @@ def init_extensions(app):
     login_manager.init_app(app)
     limiter.init_app(app)
     mail.init_app(app)
-    cache.init_app(app)
+    
+    # Initialize cache with Redis fallback to simple cache
+    try:
+        cache.init_app(app, config={
+            'CACHE_TYPE': app.config.get('CACHE_TYPE', 'simple'),
+            'CACHE_REDIS_URL': app.config.get('CACHE_REDIS_URL'),
+            'CACHE_DEFAULT_TIMEOUT': app.config.get('CACHE_DEFAULT_TIMEOUT', 300)
+        })
+        app.logger.info(f"Cache initialized with type: {app.config.get('CACHE_TYPE', 'simple')}")
+    except Exception as e:
+        app.logger.warning(f"Redis cache failed, falling back to simple cache: {e}")
+        cache.init_app(app, config={'CACHE_TYPE': 'simple'})
+    
     csrf.init_app(app)
 
     # Configure login manager

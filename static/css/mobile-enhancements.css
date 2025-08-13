@@ -1,0 +1,514 @@
+/**
+ * Mobile-First Responsive Enhancements
+ * Sprint 1: Performance Foundation - Mobile Optimization
+ */
+
+/* Mobile-First Base Styles */
+@media (max-width: 768px) {
+    
+    /* Touch-Optimized Form Controls */
+    .form-control,
+    .form-select,
+    .btn {
+        min-height: 44px; /* Apple recommended minimum touch target */
+        font-size: 16px; /* Prevent zoom on iOS */
+        border-radius: 8px;
+    }
+    
+    /* Larger touch targets for radio buttons and checkboxes */
+    .form-check-input {
+        width: 20px;
+        height: 20px;
+        margin-top: 0.1em;
+    }
+    
+    .form-check-label {
+        padding-left: 0.5rem;
+        font-size: 16px;
+        line-height: 1.4;
+    }
+    
+    /* Enhanced button spacing */
+    .btn {
+        margin-bottom: 0.5rem;
+        padding: 12px 20px;
+        font-weight: 500;
+    }
+    
+    /* Stack buttons vertically on mobile */
+    .btn-group-mobile {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .btn-group-mobile .btn {
+        width: 100%;
+        margin-bottom: 0;
+    }
+    
+    /* Form layout adjustments */
+    .form-card {
+        margin: 0.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .form-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    /* Typography for mobile */
+    h1 { font-size: 1.75rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
+    h4 { font-size: 1.125rem; }
+    
+    /* Enhanced spacing */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: #212529;
+    }
+    
+    /* Modal optimizations */
+    .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+    
+    .modal-content {
+        border-radius: 12px;
+    }
+    
+    .modal-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+    }
+    
+    /* Navigation improvements */
+    .navbar-toggler {
+        border: none;
+        padding: 0.5rem;
+        font-size: 1.25rem;
+    }
+    
+    .navbar-collapse {
+        margin-top: 0.5rem;
+    }
+    
+    .nav-link {
+        padding: 0.75rem 1rem;
+        font-size: 16px;
+        border-radius: 6px;
+        margin-bottom: 0.25rem;
+    }
+    
+    /* Progress indicators mobile optimization */
+    .progress-circle-container {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .progress-percentage {
+        font-size: 1.25rem;
+    }
+    
+    .stage-indicators {
+        margin-top: 1rem;
+    }
+    
+    .stage-dot {
+        width: 10px;
+        height: 10px;
+    }
+    
+    .stage-label {
+        font-size: 0.65rem;
+        margin-top: 0.25rem;
+    }
+    
+    /* Meal plan results mobile layout */
+    .meal-card {
+        margin-bottom: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .meal-card .card-header {
+        padding: 1rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+    
+    .meal-card .card-body {
+        padding: 1rem;
+    }
+    
+    /* Action buttons mobile layout */
+    .action-buttons-mobile {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+    
+    .action-buttons-mobile .btn {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 500;
+    }
+    
+    /* Nutrition summary mobile */
+    .nutrition-summary-mobile {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+    }
+    
+    .nutrition-item {
+        text-align: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .nutrition-value {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: #0d6efd;
+    }
+    
+    .nutrition-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+    
+    /* Loading states mobile */
+    .enhanced-loading-mobile .modal-dialog {
+        margin: 1rem;
+    }
+    
+    .enhanced-loading-mobile .progress-circle-container {
+        width: 80px;
+        height: 80px;
+    }
+    
+    /* Alert and notification improvements */
+    .alert {
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .alert-heading {
+        font-size: 1.125rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Scroll improvements */
+    .scroll-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+    }
+    
+    /* Focus states for accessibility */
+    .form-control:focus,
+    .form-select:focus,
+    .btn:focus {
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+        outline: none;
+    }
+    
+    /* Improved table layout for mobile */
+    .table-responsive-mobile {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .table-mobile {
+        width: 100%;
+        margin-bottom: 0;
+    }
+    
+    .table-mobile th,
+    .table-mobile td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+}
+
+/* Tablet styles (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+    
+    .container {
+        max-width: 720px;
+    }
+    
+    .form-card {
+        max-width: 600px;
+        margin: 1rem auto;
+    }
+    
+    /* Two-column layout for forms */
+    .form-row-tablet {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    
+    /* Progress indicators tablet */
+    .progress-circle-container {
+        width: 110px;
+        height: 110px;
+    }
+    
+    .stage-indicators {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    /* Action buttons tablet layout */
+    .action-buttons-tablet {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .action-buttons-tablet .btn {
+        min-width: 140px;
+    }
+}
+
+/* Large mobile (480px - 767px) */
+@media (min-width: 480px) and (max-width: 767px) {
+    
+    .container {
+        padding: 0 1rem;
+    }
+    
+    /* Slightly larger touch targets */
+    .form-control,
+    .form-select,
+    .btn {
+        min-height: 48px;
+    }
+    
+    .form-check-input {
+        width: 22px;
+        height: 22px;
+    }
+    
+    /* Better use of screen space */
+    .form-group-row {
+        display: flex;
+        gap: 1rem;
+    }
+    
+    .form-group-row .form-group {
+        flex: 1;
+    }
+    
+    /* Progress indicators */
+    .progress-circle-container {
+        width: 110px;
+        height: 110px;
+    }
+}
+
+/* Small mobile (up to 479px) */
+@media (max-width: 479px) {
+    
+    .container {
+        padding: 0 0.75rem;
+    }
+    
+    /* Compact layout */
+    .form-card {
+        margin: 0.25rem;
+        border-radius: 8px;
+    }
+    
+    .form-card .card-body {
+        padding: 1rem;
+    }
+    
+    /* Smaller typography */
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.375rem; }
+    
+    /* Compact buttons */
+    .btn {
+        padding: 10px 16px;
+        font-size: 15px;
+    }
+    
+    /* Smaller modals */
+    .modal-dialog {
+        margin: 0.25rem;
+    }
+    
+    .modal-body {
+        padding: 1rem;
+    }
+    
+    /* Compact progress indicators */
+    .progress-circle-container {
+        width: 90px;
+        height: 90px;
+    }
+    
+    .progress-percentage {
+        font-size: 1.125rem;
+    }
+    
+    .stage-label {
+        font-size: 0.6rem;
+    }
+    
+    /* Nutrition summary compact */
+    .nutrition-summary-mobile {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+    
+    .nutrition-item {
+        padding: 0.75rem;
+    }
+    
+    .nutrition-value {
+        font-size: 1.125rem;
+    }
+}
+
+/* Touch gesture enhancements */
+@media (hover: none) and (pointer: coarse) {
+    
+    /* Enhanced touch targets */
+    .btn,
+    .form-control,
+    .form-select {
+        min-height: 44px;
+    }
+    
+    /* Remove hover effects on touch devices */
+    .btn:hover {
+        transform: none;
+    }
+    
+    /* Enhanced focus states for touch */
+    .btn:active {
+        transform: scale(0.98);
+        transition: transform 0.1s ease;
+    }
+    
+    .form-control:active,
+    .form-select:active {
+        transform: scale(1.02);
+        transition: transform 0.1s ease;
+    }
+    
+    /* Improve scrolling performance */
+    .scroll-container {
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+    }
+}
+
+/* High DPI display optimizations */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    
+    /* Sharper borders and shadows */
+    .form-card,
+    .meal-card {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    
+    /* Optimize icons and graphics */
+    .fas,
+    .fab {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+/* Landscape orientation adjustments */
+@media (orientation: landscape) and (max-height: 600px) {
+    
+    /* Reduce vertical spacing in landscape */
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .modal-body {
+        padding: 1rem;
+    }
+    
+    /* Compact progress indicators */
+    .progress-circle-container {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .stage-indicators {
+        margin-top: 0.5rem;
+    }
+}
+
+/* Dark mode considerations (if implemented) */
+@media (prefers-color-scheme: dark) {
+    
+    .form-card {
+        background-color: #2d3748;
+        border-color: #4a5568;
+    }
+    
+    .form-control,
+    .form-select {
+        background-color: #4a5568;
+        border-color: #718096;
+        color: #fff;
+    }
+    
+    .form-label {
+        color: #e2e8f0;
+    }
+    
+    .nutrition-item {
+        background-color: #4a5568;
+    }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    
+    /* Disable animations for users who prefer reduced motion */
+    .progress-ring-progress,
+    .btn,
+    .form-control {
+        transition: none !important;
+    }
+    
+    .progress-bar-animated {
+        animation: none !important;
+    }
+    
+    .stage-dot {
+        transition: none !important;
+    }
+}

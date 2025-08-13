@@ -22,6 +22,8 @@ from app.services.pdf_generator import PDFGenerator
 from app.services.video_generator import VideoGenerator
 from app.utils.database_timeout import db_ops, with_database_timeout
 from app.utils.decorators import check_credits_or_premium
+from app.utils.performance_tracker import track_api_performance, track_meal_generation
+from app.utils.enhanced_error_handlers import handle_meal_planning_errors, validate_meal_plan_request
 
 main_bp = Blueprint("main", __name__)
 
@@ -251,83 +253,72 @@ def offline():
 @login_required
 @check_credits_or_premium
 @limiter.limit("60 per hour")
+@track_api_performance
+@handle_meal_planning_errors
 def generate_meal_plan():
     """Generate a meal plan based on user preferences."""
+    # Get and validate request data
+    data = request.get_json(force=True)
+    validated_data = validate_meal_plan_request(data)
+
+    # Initialize enhanced meal optimizer
+    logger.debug("Initializing meal optimizer...")
     try:
-        data = request.get_json(force=True)
+        from app.services.enhanced_meal_optimizer import EnhancedMealOptimizer
+        optimizer = EnhancedMealOptimizer()
+        logger.debug("Enhanced meal optimizer initialized successfully")
+    except Exception as e:
+        logger.info(f"Enhanced optimizer not available, using standard: {e}")
+        from app.services.meal_optimizer import MealOptimizer
+        optimizer = MealOptimizer()
+        logger.debug("Standard meal optimizer initialized")
 
-        # Validate input
-        required_fields = ["calories", "diet_type", "meals_per_day"]
-        for field in required_fields:
-            if field not in data:
-                return jsonify({"error": f"Missing required field: {field}"}), 400
-
-        # Initialize enhanced meal optimizer
-        print("DEBUG: About to import EnhancedMealOptimizer")
-        try:
-            from app.services.enhanced_meal_optimizer import EnhancedMealOptimizer
-
-            logger.debug("Enhanced meal optimizer import successful")
-            optimizer = EnhancedMealOptimizer()
-            logger.debug(f"Optimizer initialized: {type(optimizer).__name__}")
-        except Exception as e:
-            logger.info(f"Enhanced optimizer not available, using standard: {e}")
-            from app.services.meal_optimizer import MealOptimizer
-
-            optimizer = MealOptimizer()
-            logger.debug(f"Using optimizer: {type(optimizer).__name__}")
-
-        # Generate meal plan
+    # Generate meal plan with performance tracking
+    with track_meal_generation():
         meal_plan = optimizer.generate_meal_plan(
-            target_calories=int(data["calories"]),
-            diet_type=data["diet_type"],
-            meals_per_day=int(data["meals_per_day"]),
-            days=int(data.get("days", 1)),
-            restrictions=data.get("restrictions", []),
-            cuisine_preference=data.get("cuisine_preference"),
+            target_calories=validated_data["calories"],
+            diet_type=validated_data["diet_type"],
+            meals_per_day=validated_data["meals_per_day"],
+            days=validated_data.get("days", 1),
+            restrictions=validated_data.get("restrictions", []),
+            cuisine_preference=validated_data.get("cuisine_preference"),
         )
 
-        logger.debug(
-            f"Meal plan generated with variety score: {meal_plan.get('variety_score', 'N/A')}"
-        )
+    logger.debug(
+        f"Meal plan generated with variety score: {meal_plan.get('variety_score', 'N/A')}"
+    )
 
-        # Deduct credits if not premium
-        if not current_user.is_premium():
-            current_user.use_credits(1)
-            db.session.commit()
-
-        # Log usage
-        usage_log = UsageLog(
-            user_id=current_user.id,
-            action="meal_plan_generated",
-            resource_type="meal_plan",
-            credits_used=1 if not current_user.is_premium() else 0,
-            credits_remaining=current_user.credits_balance,
-            metadata={
-                "calories": data["calories"],
-                "diet_type": data["diet_type"],
-                "days": data.get("days", 1),
-            },
-        )
-        db.session.add(usage_log)
+    # Deduct credits if not premium
+    if not current_user.is_premium():
+        current_user.use_credits(1)
         db.session.commit()
 
-        # Store in session for later use
-        session["last_meal_plan"] = meal_plan
+    # Log usage
+    usage_log = UsageLog(
+        user_id=current_user.id,
+        action="meal_plan_generated",
+        resource_type="meal_plan",
+        credits_used=1 if not current_user.is_premium() else 0,
+        credits_remaining=current_user.credits_balance,
+        metadata={
+            "calories": validated_data["calories"],
+            "diet_type": validated_data["diet_type"],
+            "days": validated_data.get("days", 1),
+        },
+    )
+    db.session.add(usage_log)
+    db.session.commit()
 
-        return jsonify(
-            {
-                "success": True,
-                "meal_plan": meal_plan,
-                "credits_remaining": current_user.credits_balance,
-            }
-        )
+    # Store in session for later use
+    session["last_meal_plan"] = meal_plan
 
-    except Exception as e:
-        db.session.rollback()
-        # Log detailed error for debugging but don't expose to user
-        current_app.logger.error(f"Error occurred: {str(e)}", exc_info=True)
-        return jsonify({"error": "An error occurred. Please try again."}), 500
+    return jsonify(
+        {
+            "success": True,
+            "meal_plan": meal_plan,
+            "credits_remaining": current_user.credits_balance,
+        }
+    )
 
 
 @main_bp.route("/api/save-meal-plan", methods=["POST"])

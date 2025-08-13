@@ -4,6 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Cibozer - AI Meal Planning SaaS Application
 
+## 🎯 MASTER GOAL
+**Central Pillar**: Transform Cibozer into the #1 AI meal planning platform with **10,000 paying subscribers** generating **$100,000+ MRR** within 6 months.
+
+📋 **Primary Reference**: See `CIBOZER_MASTER_GOAL.md` for complete vision, success criteria, sprint roadmap, and autonomous execution model.
+
 ## Project Overview
 Cibozer is a production Flask application for AI-powered meal planning with subscription tiers and premium features. This is a complete SaaS platform with payment processing, user authentication, and advanced meal optimization algorithms.
 

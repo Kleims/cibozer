@@ -251,19 +251,11 @@ document.addEventListener('DOMContentLoaded', function() {
         e.preventDefault();
         console.log('🎯 FORM SUBMITTED - Starting meal plan generation');
         
-        // Show loading with clean JS
-        console.log('🔄 MODAL FLOW: About to show loading modal...');
-        console.log('🔄 CibozerClean available:', !!window.CibozerClean);
-        
-        if (window.CibozerClean) {
-            console.log('🔄 MODAL FLOW: Calling CibozerClean.showLoading...');
-            window.CibozerClean.showLoading('Generating your meal plan...');
-            console.log('🔄 MODAL FLOW: showLoading called');
-        } else {
-            console.error('❌ CibozerClean not available!');
-            // Fallback loading display
-            console.log('🔄 MODAL FLOW: Using fallback loading...');
-        }
+        // Show enhanced loading with progress indicators
+        console.log('🔄 ENHANCED LOADING: Starting enhanced meal plan loader...');
+        const enhancedLoader = new EnhancedMealPlanLoader();
+        enhancedLoader.show();
+        console.log('🔄 ENHANCED LOADING: Enhanced loader displayed');
         
         try {
             // Collect form data
@@ -318,15 +310,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('❌ VALIDATION DETAILS:', result.details);
             }
             
-            // Hide loading
-            console.log('🔄 MODAL FLOW: About to hide loading modal...');
-            if (window.CibozerClean) {
-                console.log('🔄 MODAL FLOW: Calling CibozerClean.hideLoading...');
-                window.CibozerClean.hideLoading();
-                console.log('🔄 MODAL FLOW: hideLoading called');
-            } else {
-                console.log('🔄 MODAL FLOW: CibozerClean not available for hiding');
+            // Complete loading animation and track performance
+            console.log('🔄 ENHANCED LOADING: Completing loader...');
+            enhancedLoader.complete();
+            
+            // Track meal generation performance
+            if (window.trackMealGenerationComplete) {
+                window.trackMealGenerationComplete(true);
             }
+            
+            console.log('🔄 ENHANCED LOADING: Loader completed');
             
             if (result.success) {
                 console.log('✅ SUCCESS - Meal plan generated successfully');
@@ -425,13 +418,13 @@ document.addEventListener('DOMContentLoaded', function() {
                         `;
                     }
                     
-                    // Add action buttons
+                    // Add action buttons with mobile optimization
                     mealPlanHTML += `
-                        <div class="text-center mt-4">
-                            <button class="btn btn-primary me-2" onclick="downloadPDF()">
+                        <div class="action-buttons-mobile action-buttons-tablet d-md-flex d-md-justify-content-center text-center mt-4">
+                            <button class="btn btn-primary" onclick="downloadPDF()">
                                 <i class="fas fa-download me-2"></i>Download PDF
                             </button>
-                            <button class="btn btn-outline-secondary me-2" onclick="viewShoppingList()">
+                            <button class="btn btn-outline-secondary" onclick="viewShoppingList()">
                                 <i class="fas fa-shopping-cart me-2"></i>Shopping List
                             </button>
                             <button class="btn btn-outline-primary" onclick="generateAnother()">
@@ -472,17 +465,16 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('🚨 ERROR MESSAGE:', error.message);
             console.error('🚨 ERROR STACK:', error.stack);
             
-            // Hide loading on error
-            console.log('🔄 MODAL FLOW: Error occurred, hiding loading modal...');
-            if (window.CibozerClean) {
-                console.log('🔄 MODAL FLOW: Calling hideLoading on error...');
-                window.CibozerClean.hideLoading();
-                console.log('🔄 MODAL FLOW: Showing error notification...');
-                window.CibozerClean.showNotification('Error: ' + error.message, 'danger');
-                console.log('🔄 MODAL FLOW: Error handling complete');
-            } else {
-                console.log('🔄 MODAL FLOW: CibozerClean not available for error handling');
+            // Show error in enhanced loader and track performance
+            console.log('🔄 ENHANCED LOADING: Showing error in loader...');
+            enhancedLoader.error(error.message || 'An error occurred while generating your meal plan');
+            
+            // Track failed meal generation
+            if (window.trackMealGenerationComplete) {
+                window.trackMealGenerationComplete(false);
             }
+            
+            console.log('🔄 ENHANCED LOADING: Error handling complete');
         }
     });
 });
