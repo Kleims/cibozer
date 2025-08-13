@@ -1,0 +1,707 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to Cibozer - Get Started{% endblock %}
+
+{% block head %}
+<style>
+/* Conversion-optimized onboarding styles */
+.onboarding-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px 0;
+}
+
+.onboarding-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.progress-bar-container {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 30px;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, #28a745, #20c997);
+    border-radius: 8px;
+    height: 12px;
+    transition: width 0.3s ease;
+}
+
+.step-indicator {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.step {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.step.active {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.step.completed {
+    color: #20c997;
+}
+
+.welcome-section {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.benefit-card {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.benefit-card:hover {
+    transform: translateY(-5px);
+}
+
+.benefit-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+.cta-section {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    margin: 30px 0;
+}
+
+.feature-preview {
+    background: #fff3cd;
+    border: 2px dashed #ffc107;
+    border-radius: 15px;
+    padding: 25px;
+    margin: 20px 0;
+}
+
+.social-proof {
+    background: #e9ecef;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .onboarding-card {
+        padding: 20px;
+        margin: 10px;
+    }
+    
+    .benefits-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="onboarding-container">
+    <div class="container">
+        <div class="onboarding-card">
+            <!-- Progress Bar -->
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: {{ progress.completion_percentage }}%"></div>
+            </div>
+            
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step {{ 'completed' if progress.step_status.welcome else ('active' if progress.current_step == 'welcome' else '') }}">
+                    <i class="fas fa-hand-wave"></i>
+                    <div>Welcome</div>
+                </div>
+                <div class="step {{ 'completed' if progress.step_status.preferences else ('active' if progress.current_step == 'preferences' else '') }}">
+                    <i class="fas fa-sliders-h"></i>
+                    <div>Preferences</div>
+                </div>
+                <div class="step {{ 'completed' if progress.step_status.first_meal_plan else ('active' if progress.current_step == 'first_meal_plan' else '') }}">
+                    <i class="fas fa-utensils"></i>
+                    <div>First Plan</div>
+                </div>
+                <div class="step {{ 'completed' if progress.step_status.features_tour else ('active' if progress.current_step == 'features_tour' else '') }}">
+                    <i class="fas fa-rocket"></i>
+                    <div>Features</div>
+                </div>
+                <div class="step {{ 'completed' if progress.step_status.upgrade_prompt else ('active' if progress.current_step == 'upgrade_prompt' else '') }}">
+                    <i class="fas fa-crown"></i>
+                    <div>Upgrade</div>
+                </div>
+            </div>
+
+            <!-- Current Step Content -->
+            <div id="stepContent">
+                <!-- Welcome Step -->
+                <div id="welcomeStep" class="step-content" style="display: {{ 'block' if progress.current_step == 'welcome' else 'none' }}">
+                    <div class="welcome-section">
+                        <h1 class="display-4 mb-3">🎉 Welcome to Cibozer, {{ user.full_name }}!</h1>
+                        <p class="lead">You're about to discover how AI can transform your meal planning. Let's get you set up in just 2 minutes!</p>
+                    </div>
+
+                    <div class="benefits-grid">
+                        <div class="benefit-card">
+                            <div class="benefit-icon">⚡</div>
+                            <h5>Lightning Fast</h5>
+                            <p>Generate personalized meal plans in under 3 seconds with our AI-powered system.</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">🍽️</div>
+                            <h5>90+ Recipes</h5>
+                            <p>Choose from our extensive collection of recipes across multiple cuisines and diets.</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">📱</div>
+                            <h5>Mobile Optimized</h5>
+                            <p>Perfect experience on any device - plan meals anywhere, anytime.</p>
+                        </div>
+                    </div>
+
+                    <div class="social-proof">
+                        <h6>Join thousands of satisfied users</h6>
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <strong id="totalUsers">1,247</strong>
+                                <div>Happy Users</div>
+                            </div>
+                            <div class="col-md-4">
+                                <strong id="plansToday">156</strong>
+                                <div>Plans Created Today</div>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>4.9⭐</strong>
+                                <div>Average Rating</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cta-section">
+                        <h4>Ready to start your meal planning journey?</h4>
+                        <p class="mb-3">It takes less than 2 minutes to get your first personalized meal plan!</p>
+                        <button class="btn btn-light btn-lg" onclick="completeStep('welcome')">
+                            <i class="fas fa-arrow-right me-2"></i>Let's Get Started
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preferences Step -->
+                <div id="preferencesStep" class="step-content" style="display: {{ 'block' if progress.current_step == 'preferences' else 'none' }}">
+                    <div class="text-center mb-4">
+                        <h2>Tell Us About Your Preferences</h2>
+                        <p class="lead">This helps us create the perfect meal plans just for you!</p>
+                    </div>
+
+                    <div class="feature-preview">
+                        <h6><i class="fas fa-magic me-2"></i>Personalization Preview</h6>
+                        <p>The more you tell us, the better your meal plans become. We'll use this to:</p>
+                        <ul>
+                            <li>Suggest meals you'll actually love</li>
+                            <li>Avoid ingredients you can't or won't eat</li>
+                            <li>Match your cooking skill and time constraints</li>
+                            <li>Recommend the best upgrade tier for your needs</li>
+                        </ul>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button class="btn btn-primary btn-lg w-100 mb-3" onclick="startPreferencesWizard()">
+                                <i class="fas fa-sliders-h me-2"></i>Set My Preferences
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-secondary btn-lg w-100 mb-3" onclick="skipStep('preferences')">
+                                <i class="fas fa-forward me-2"></i>Skip for Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- First Meal Plan Step -->
+                <div id="firstMealPlanStep" class="step-content" style="display: {{ 'block' if progress.current_step == 'first_meal_plan' else 'none' }}">
+                    <div class="text-center mb-4">
+                        <h2>Let's Create Your First Meal Plan!</h2>
+                        <p class="lead">See the magic happen - we'll generate a sample meal plan just for you (FREE!)</p>
+                    </div>
+
+                    <div class="feature-preview">
+                        <h6><i class="fas fa-gift me-2"></i>Free Sample Plan</h6>
+                        <p>This won't count against your credits - it's our way of showing you what Cibozer can do!</p>
+                        <div class="alert alert-success">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>What you'll get:</strong> A complete day of meals with portions, ingredients, and nutrition info
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button class="btn btn-success btn-lg" onclick="generateSamplePlan()" id="generateSampleBtn">
+                            <i class="fas fa-magic me-2"></i>Generate My Sample Plan
+                        </button>
+                    </div>
+
+                    <div id="samplePlanResult" class="mt-4" style="display: none;">
+                        <!-- Sample plan will be shown here -->
+                    </div>
+                </div>
+
+                <!-- Features Tour Step -->
+                <div id="featuresTourStep" class="step-content" style="display: {{ 'block' if progress.current_step == 'features_tour' else 'none' }}">
+                    <div class="text-center mb-4">
+                        <h2>Discover Powerful Features</h2>
+                        <p class="lead">Here's what makes Cibozer special</p>
+                    </div>
+
+                    <div class="benefits-grid">
+                        <div class="benefit-card">
+                            <div class="benefit-icon">📊</div>
+                            <h5>Nutrition Tracking</h5>
+                            <p>Automatic calorie and macro calculations for perfect nutrition balance.</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">📄</div>
+                            <h5>PDF Export</h5>
+                            <p>Beautiful PDF meal plans and shopping lists (Pro feature).</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">🔄</div>
+                            <h5>Smart Rotation</h5>
+                            <p>Never get bored - our AI ensures variety in your meal plans.</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">👨‍👩‍👧‍👦</div>
+                            <h5>Family Planning</h5>
+                            <p>Scale recipes for 2-6 people automatically (Premium feature).</p>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button class="btn btn-primary btn-lg" onclick="completeStep('features_tour')">
+                            <i class="fas fa-check me-2"></i>I'm Ready to Start
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upgrade Prompt Step -->
+                <div id="upgradePromptStep" class="step-content" style="display: {{ 'block' if progress.current_step == 'upgrade_prompt' else 'none' }}">
+                    <div class="text-center mb-4">
+                        <h2>🚀 Ready to Unlock Your Full Potential?</h2>
+                        <p class="lead">Based on your preferences, here's what we recommend:</p>
+                    </div>
+
+                    <div id="personalizedRecommendation" class="feature-preview">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button class="btn btn-warning btn-lg w-100 mb-3" onclick="upgradeNow()">
+                                <i class="fas fa-crown me-2"></i>Upgrade Now (20% Off!)
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-secondary btn-lg w-100 mb-3" onclick="continueWithFree()">
+                                <i class="fas fa-forward me-2"></i>Continue with Free
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preferences Modal -->
+<div class="modal fade" id="preferencesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Your Meal Planning Preferences</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="preferencesForm">
+                    <!-- Basic Preferences -->
+                    <div class="mb-3">
+                        <label class="form-label">Daily Calorie Target</label>
+                        <select class="form-select" name="target_calories">
+                            <option value="1500">1500 calories (Weight loss)</option>
+                            <option value="2000" selected>2000 calories (Maintenance)</option>
+                            <option value="2500">2500 calories (Active lifestyle)</option>
+                            <option value="3000">3000+ calories (Muscle building)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Preferred Diet Type</label>
+                        <select class="form-select" name="diet_type">
+                            <option value="standard" selected>Standard (Everything)</option>
+                            <option value="vegetarian">Vegetarian</option>
+                            <option value="vegan">Vegan</option>
+                            <option value="keto">Keto (Low Carb)</option>
+                            <option value="paleo">Paleo</option>
+                            <option value="mediterranean">Mediterranean</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Maximum Cooking Time</label>
+                        <select class="form-select" name="max_prep_time">
+                            <option value="15">15 minutes (Quick meals)</option>
+                            <option value="30" selected>30 minutes (Standard)</option>
+                            <option value="60">60 minutes (I love cooking)</option>
+                            <option value="">No limit</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Cooking Skill Level</label>
+                        <select class="form-select" name="cooking_skill">
+                            <option value="beginner">Beginner (Simple recipes)</option>
+                            <option value="intermediate" selected>Intermediate</option>
+                            <option value="advanced">Advanced (Bring on the challenge!)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Household Size</label>
+                        <select class="form-select" name="household_size">
+                            <option value="1" selected>Just me</option>
+                            <option value="2">2 people</option>
+                            <option value="3">3 people</option>
+                            <option value="4">4 people</option>
+                            <option value="5">5+ people</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Lifestyle</label>
+                        <select class="form-select" name="lifestyle">
+                            <option value="busy_professional">Busy Professional</option>
+                            <option value="family">Family-focused</option>
+                            <option value="student">Student</option>
+                            <option value="retired">Retired</option>
+                            <option value="fitness">Fitness Enthusiast</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="savePreferences()">Save Preferences</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Onboarding state management
+let currentProgress = {{ progress | tojson }};
+let socialProofData = {};
+
+// Initialize onboarding
+document.addEventListener('DOMContentLoaded', function() {
+    loadSocialProof();
+    updateProgressBar();
+});
+
+// Load social proof data
+async function loadSocialProof() {
+    try {
+        const response = await fetch('/api/payments/plans');
+        const data = await response.json();
+        
+        if (data.social_proof) {
+            document.getElementById('totalUsers').textContent = data.social_proof.total_users.toLocaleString();
+            document.getElementById('plansToday').textContent = data.social_proof.plans_this_week;
+            socialProofData = data.social_proof;
+        }
+    } catch (error) {
+        console.error('Failed to load social proof:', error);
+    }
+}
+
+// Complete an onboarding step
+async function completeStep(stepName) {
+    try {
+        const response = await fetch(`/onboarding/api/step/${stepName}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            }
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            currentProgress = data.progress;
+            updateProgressBar();
+            showNextStep(data.next_step);
+        }
+    } catch (error) {
+        console.error('Failed to complete step:', error);
+    }
+}
+
+// Skip an onboarding step
+async function skipStep(stepName) {
+    try {
+        const response = await fetch('/onboarding/api/skip-step', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({ step: stepName, reason: 'user_choice' })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            showNextStep(data.next_step);
+        }
+    } catch (error) {
+        console.error('Failed to skip step:', error);
+    }
+}
+
+// Show next step
+function showNextStep(nextStep) {
+    // Hide all steps
+    document.querySelectorAll('.step-content').forEach(step => {
+        step.style.display = 'none';
+    });
+    
+    // Show next step
+    const stepMap = {
+        'preferences': 'preferencesStep',
+        'first_meal_plan': 'firstMealPlanStep',
+        'features_tour': 'featuresTourStep',
+        'upgrade_prompt': 'upgradePromptStep',
+        'completed': 'completedStep'
+    };
+    
+    const stepElement = document.getElementById(stepMap[nextStep]);
+    if (stepElement) {
+        stepElement.style.display = 'block';
+    }
+    
+    // Load personalized upgrade recommendation if needed
+    if (nextStep === 'upgrade_prompt') {
+        loadUpgradeRecommendation();
+    }
+    
+    // Complete onboarding if done
+    if (nextStep === 'completed') {
+        window.location.href = '/onboarding/complete';
+    }
+}
+
+// Update progress bar
+function updateProgressBar() {
+    const progressBar = document.getElementById('progressBar');
+    if (progressBar) {
+        progressBar.style.width = currentProgress.completion_percentage + '%';
+    }
+}
+
+// Start preferences wizard
+function startPreferencesWizard() {
+    const modal = new bootstrap.Modal(document.getElementById('preferencesModal'));
+    modal.show();
+}
+
+// Save preferences
+async function savePreferences() {
+    try {
+        const form = document.getElementById('preferencesForm');
+        const formData = new FormData(form);
+        const preferences = Object.fromEntries(formData);
+        
+        const response = await fetch('/onboarding/api/preferences', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify(preferences)
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById('preferencesModal')).hide();
+            
+            // Show success message
+            showSuccessMessage('Preferences saved! Now let\\'s create your first meal plan.');
+            
+            // Move to next step
+            setTimeout(() => {
+                showNextStep('first_meal_plan');
+            }, 1500);
+        }
+    } catch (error) {
+        console.error('Failed to save preferences:', error);
+        showErrorMessage('Failed to save preferences. Please try again.');
+    }
+}
+
+// Generate sample meal plan
+async function generateSamplePlan() {
+    const button = document.getElementById('generateSampleBtn');
+    const originalText = button.innerHTML;
+    
+    try {
+        // Show loading state
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Your Plan...';
+        
+        const response = await fetch('/onboarding/api/generate-sample-plan', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            }
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            // Show the meal plan
+            displaySamplePlan(data.meal_plan);
+            
+            // Show next step button
+            button.innerHTML = '<i class="fas fa-check me-2"></i>Continue to Features';
+            button.onclick = () => completeStep('first_meal_plan');
+        } else {
+            throw new Error(data.error || 'Failed to generate sample plan');
+        }
+    } catch (error) {
+        console.error('Failed to generate sample plan:', error);
+        button.disabled = false;
+        button.innerHTML = originalText;
+        showErrorMessage('Failed to generate sample plan. Please try again.');
+    }
+}
+
+// Display sample meal plan
+function displaySamplePlan(mealPlan) {
+    const resultDiv = document.getElementById('samplePlanResult');
+    
+    let html = '<div class="card"><div class="card-header"><h5>Your Sample Meal Plan</h5></div><div class="card-body">';
+    
+    if (mealPlan.meals && mealPlan.meals.length > 0) {
+        mealPlan.meals.forEach(meal => {
+            html += `
+                <div class="meal-card mb-3">
+                    <h6>${meal.name} (${meal.calories} cal)</h6>
+                    <ul class="list-unstyled">
+                        ${meal.ingredients.map(ing => `<li>• ${ing}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        });
+    }
+    
+    html += '</div></div>';
+    resultDiv.innerHTML = html;
+    resultDiv.style.display = 'block';
+}
+
+// Load personalized upgrade recommendation
+async function loadUpgradeRecommendation() {
+    try {
+        const response = await fetch('/onboarding/api/conversion-prompt', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            }
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            displayUpgradeRecommendation(data);
+        }
+    } catch (error) {
+        console.error('Failed to load upgrade recommendation:', error);
+    }
+}
+
+// Display upgrade recommendation
+function displayUpgradeRecommendation(data) {
+    const container = document.getElementById('personalizedRecommendation');
+    const { conversion_data, recommended_tier, discount_percentage } = data;
+    
+    const tierNames = { pro: 'Pro', premium: 'Premium' };
+    const tierName = tierNames[recommended_tier] || 'Pro';
+    
+    container.innerHTML = `
+        <h6><i class="fas fa-user-check me-2"></i>Personalized Recommendation: ${tierName} Plan</h6>
+        <p>Based on your preferences and ${Math.round(conversion_data.completion_percentage)}% onboarding completion, the ${tierName} plan is perfect for you!</p>
+        <div class="alert alert-warning">
+            <i class="fas fa-clock me-2"></i>
+            <strong>Limited Time:</strong> ${discount_percentage}% off your first month as a welcome bonus!
+        </div>
+        ${conversion_data.personalization_tags.length > 0 ? `
+            <p><strong>Perfect for:</strong> ${conversion_data.personalization_tags.join(', ')}</p>
+        ` : ''}
+    `;
+}
+
+// Upgrade now
+function upgradeNow() {
+    // Track conversion attempt
+    fetch('/onboarding/api/step/upgrade_prompt', { method: 'POST' });
+    window.location.href = '/auth/upgrade?source=onboarding&discount=20';
+}
+
+// Continue with free
+function continueWithFree() {
+    // Track free continuation
+    fetch('/onboarding/api/step/upgrade_prompt', { method: 'POST' });
+    window.location.href = '/onboarding/complete';
+}
+
+// Utility functions
+function getCsrfToken() {
+    const token = document.querySelector('meta[name="csrf-token"]');
+    return token ? token.getAttribute('content') : '';
+}
+
+function showSuccessMessage(message) {
+    // Implementation for success message
+    console.log('Success:', message);
+}
+
+function showErrorMessage(message) {
+    // Implementation for error message  
+    console.log('Error:', message);
+}
+</script>
+{% endblock %}

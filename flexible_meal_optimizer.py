@@ -6,11 +6,14 @@ to provide highly customizable meal planning based on user requirements.
 
 import sys
 import os
+import logging
 from typing import Dict, List, Any, Optional
 from copy import deepcopy
 
 # Add current directory to path for imports
 sys.path.insert(0, os.getcwd())
+
+logger = logging.getLogger(__name__)
 
 try:
     from user_preferences_system import UserPreferences, MealFilteringSystem, create_user_preferences_from_profile
@@ -19,6 +22,7 @@ try:
     from simple_everyday_meals import SIMPLE_EVERYDAY_MEALS
     from smart_meal_rotation import SmartMealRotationSystem
     from nutrition_data_enhanced import calculate_meal_nutrition, validate_daily_nutrition
+    from app.services.enhanced_meal_cache import enhanced_cache, cache_meal_generation
 except ImportError as e:
     print(f"Warning: Could not import required systems: {e}")
     # Set empty defaults
@@ -26,6 +30,7 @@ except ImportError as e:
     ADDITIONAL_MEAL_TEMPLATES = {}
     SIMPLE_EVERYDAY_MEALS = {}
     EXPANDED_DIET_MAPPING = {}
+    enhanced_cache = None
 
 
 class FlexibleMealOptimizer:
@@ -63,9 +68,25 @@ class FlexibleMealOptimizer:
         diet_type: str = "standard",
         days: int = 7,
         gender: str = "women",
-        show_filtering_stats: bool = False
+        show_filtering_stats: bool = False,
+        user_id: int = None
     ) -> Dict[str, Any]:
         """Generate meal plan respecting user preferences and filters."""
+        
+        # Try cache first if enhanced_cache is available and user_id provided
+        if enhanced_cache and user_id:
+            plan_params = {
+                'target_calories': target_calories,
+                'diet_type': diet_type,
+                'days': days,
+                'gender': gender,
+                'preference_hash': hash(str(self.user_preferences.__dict__))
+            }
+            
+            cached_plan = enhanced_cache.cache_generated_plan(user_id, plan_params)
+            if cached_plan:
+                logger.info(f"Returning cached meal plan for user {user_id}")
+                return cached_plan
         
         meal_plan = {
             'parameters': {
@@ -114,6 +135,11 @@ class FlexibleMealOptimizer:
         
         if show_filtering_stats:
             meal_plan['filtering_stats'] = filtering_stats
+        
+        # Cache the generated plan if cache is available and user_id provided
+        if enhanced_cache and user_id:
+            enhanced_cache.store_generated_plan(user_id, plan_params, meal_plan)
+            logger.info(f"Cached generated meal plan for user {user_id}")
         
         return meal_plan
     
@@ -286,7 +312,19 @@ class FlexibleMealOptimizer:
         ingredients_with_amounts = [(ing['item'], ing['amount']) for ing in base_ingredients]
         
         try:
-            base_nutrition = calculate_meal_nutrition(ingredients_with_amounts)
+            # Try cache first for nutrition calculation
+            if enhanced_cache:
+                cached_nutrition = enhanced_cache.get_nutrition_calculation(ingredients_with_amounts)
+                if cached_nutrition:
+                    base_nutrition = cached_nutrition
+                    logger.debug("Used cached nutrition calculation")
+                else:
+                    base_nutrition = calculate_meal_nutrition(ingredients_with_amounts)
+                    enhanced_cache.cache_nutrition_calculation(ingredients_with_amounts, base_nutrition)
+                    logger.debug("Cached new nutrition calculation")
+            else:
+                base_nutrition = calculate_meal_nutrition(ingredients_with_amounts)
+                
             base_calories = base_nutrition.get('calories', 500)
             
             # Scale ingredients to match target calories
@@ -499,7 +537,8 @@ def generate_flexible_meal_plan(
     gender: str = "women",
     user_preferences: UserPreferences = None,
     user_profile: Dict = None,
-    show_stats: bool = False
+    show_stats: bool = False,
+    user_id: int = None
 ) -> Dict[str, Any]:
     """Generate flexible meal plan with user preferences."""
     
@@ -510,5 +549,6 @@ def generate_flexible_meal_plan(
         diet_type=diet_type,
         days=days,
         gender=gender,
-        show_filtering_stats=show_stats
+        show_filtering_stats=show_stats,
+        user_id=user_id
     )

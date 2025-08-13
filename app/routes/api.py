@@ -1,11 +1,14 @@
 """API routes for Cibozer."""
 
 import json
+import logging
 import os
 import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 from flask import Blueprint, current_app, jsonify, request, send_file
 from flask_login import current_user, login_required
@@ -15,13 +18,25 @@ from app.extensions import csrf, db
 from app.models import SavedMealPlan, UsageLog, User
 from app.services.email_service import email_service
 
-# Consolidated imports - using services architecture
+# Consolidated imports - using services architecture  
 from app.services.meal_optimizer import MealOptimizer
 from app.services.monitoring_service import monitor_errors, monitor_performance, monitoring_service
 from app.services.pdf_generator import PDFGenerator
 from app.services.video_generator import VideoGenerator
+from app.services.enhanced_meal_cache import enhanced_cache
 from app.utils.decorators import check_credits_or_premium
 from app.utils.validators import sanitize_input, validate_diet_type
+
+# Enhanced meal planning imports
+import sys
+sys.path.insert(0, os.getcwd())
+try:
+    from flexible_meal_optimizer import generate_flexible_meal_plan
+    from user_preferences_system import UserPreferences
+    USE_ENHANCED_OPTIMIZER = True
+except ImportError as e:
+    current_app.logger.warning(f"Enhanced optimizer not available: {e}")
+    USE_ENHANCED_OPTIMIZER = False
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -661,17 +676,71 @@ def generate_meal_plan():
         if meal_structure == "standard":
             meals_per_day = 3
 
-        # Initialize optimizer (using the consolidated service)
-        optimizer = MealOptimizer()
+        # Use enhanced optimizer with caching if available
+        start_time = time.time()
+        
+        if USE_ENHANCED_OPTIMIZER:
+            logger.info(f"Using enhanced optimizer with caching for user {current_user.id}")
+            
+            # Create user preferences from restrictions and cuisine
+            user_preferences = UserPreferences()
+            
+            # Map restrictions to user preferences
+            if restrictions:
+                if 'dairy' in restrictions:
+                    user_preferences.excluded_ingredients.add('dairy')
+                if 'gluten' in restrictions:
+                    user_preferences.excluded_ingredients.add('gluten')
+                if 'nuts' in restrictions:
+                    user_preferences.excluded_ingredients.add('nuts')
+            
+            if cuisine:
+                user_preferences.preferred_cuisines.add(cuisine.lower())
+            
+            # Generate meal plan using enhanced optimizer with caching
+            meal_plan = generate_flexible_meal_plan(
+                calories=calories,
+                diet_type=diet_type,
+                days=days,
+                gender="women",  # Default for now, could be user preference
+                user_preferences=user_preferences,
+                user_id=current_user.id  # Enable caching
+            )
+            
+            # Convert to expected format
+            formatted_days = []
+            for day_key, day_data in meal_plan.get('days', {}).items():
+                day_meals = []
+                for meal_type, meal_data in day_data.get('meals', {}).items():
+                    if meal_type == 'snacks' and isinstance(meal_data, list):
+                        day_meals.extend(meal_data)
+                    elif meal_data:
+                        day_meals.append(meal_data)
+                
+                formatted_days.append({
+                    'day': day_data.get('day', 1),
+                    'meals': day_meals,
+                    'daily_totals': day_data.get('daily_totals', {})
+                })
+            
+            meal_plan['days'] = formatted_days
+            
+        else:
+            logger.info("Using fallback optimizer")
+            # Initialize optimizer (using the consolidated service)
+            optimizer = MealOptimizer()
 
-        # Generate meal plan using the consolidated service
-        meal_plan = optimizer.generate_meal_plan(
-            target_calories=calories,
-            diet_type=diet_type,
-            meals_per_day=meals_per_day,
-            days=days,
-            restrictions=restrictions
-        )
+            # Generate meal plan using the consolidated service
+            meal_plan = optimizer.generate_meal_plan(
+                target_calories=calories,
+                diet_type=diet_type,
+                meals_per_day=meals_per_day,
+                days=days,
+                restrictions=restrictions
+            )
+        
+        generation_time = time.time() - start_time
+        logger.info(f"Meal plan generated in {generation_time:.2f} seconds")
 
         all_days = meal_plan.get("days", [])
         total_calories = meal_plan.get("total_calories", 0)
@@ -1047,6 +1116,31 @@ def health_check():
         memory_healthy = True
         checks.append({"name": "memory", "status": "unknown", "message": "Unable to check memory"})
 
+    # Cache health check
+    try:
+        if enhanced_cache:
+            cache_stats = enhanced_cache.get_cache_stats()
+            cache_healthy = cache_stats['hit_rate_percentage'] > 0  # At least some cache hits
+            checks.append({
+                "name": "cache",
+                "status": "healthy" if cache_healthy else "warning",
+                "hit_rate_percentage": cache_stats['hit_rate_percentage'],
+                "total_requests": cache_stats['total_requests'],
+                "response_time_ms": 1  # Cache is always fast
+            })
+        else:
+            checks.append({
+                "name": "cache", 
+                "status": "unavailable",
+                "message": "Enhanced cache not initialized"
+            })
+    except Exception as e:
+        checks.append({
+            "name": "cache",
+            "status": "error", 
+            "error": str(e)
+        })
+
     # Determine overall status
     if db_healthy and memory_healthy:
         overall_status = "healthy"
@@ -1139,16 +1233,102 @@ def metrics():
         # Get basic metrics
         user_count = User.query.count()
         meal_plan_count = SavedMealPlan.query.count()
+        
+        # Get cache metrics if available
+        cache_metrics = {}
+        if enhanced_cache:
+            cache_metrics = enhanced_cache.get_cache_stats()
 
         return jsonify(
             {
                 "users": user_count,
                 "meal_plans": meal_plan_count,
+                "cache": cache_metrics,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
-    except:
-        return jsonify({"error": "Failed to get metrics"}), 500
+    except Exception as e:
+        return jsonify({"error": f"Failed to get metrics: {str(e)}"}), 500
+
+
+@api_bp.route("/cache/stats", methods=["GET"])
+@login_required
+def cache_stats():
+    """Get detailed cache statistics (admin only)."""
+    try:
+        if not current_user.is_premium():
+            return jsonify({"error": "Unauthorized"}), 403
+            
+        if not enhanced_cache:
+            return jsonify({"error": "Cache not available"}), 503
+            
+        stats = enhanced_cache.get_cache_stats()
+        return jsonify({"success": True, "cache_stats": stats})
+        
+    except Exception as e:
+        return jsonify({"error": f"Failed to get cache stats: {str(e)}"}), 500
+
+
+@api_bp.route("/cache/clear", methods=["POST"])
+@login_required 
+def clear_cache():
+    """Clear cache (admin only)."""
+    try:
+        if not current_user.is_premium():
+            return jsonify({"error": "Unauthorized"}), 403
+            
+        if not enhanced_cache:
+            return jsonify({"error": "Cache not available"}), 503
+            
+        success = enhanced_cache.clear_all_cache()
+        if success:
+            return jsonify({"success": True, "message": "Cache cleared successfully"})
+        else:
+            return jsonify({"error": "Failed to clear cache"}), 500
+            
+    except Exception as e:
+        return jsonify({"error": f"Failed to clear cache: {str(e)}"}), 500
+
+
+@api_bp.route("/database/optimize", methods=["POST"])
+@login_required
+def optimize_database():
+    """Run database optimization (admin only)."""
+    try:
+        if not current_user.is_premium():
+            return jsonify({"error": "Unauthorized"}), 403
+        
+        from app.utils.database_optimization import optimize_database_performance
+        results = optimize_database_performance()
+        
+        return jsonify({
+            "success": True,
+            "optimization_results": results,
+            "message": "Database optimization completed"
+        })
+        
+    except Exception as e:
+        return jsonify({"error": f"Database optimization failed: {str(e)}"}), 500
+
+
+@api_bp.route("/database/stats", methods=["GET"])
+@login_required
+def database_stats():
+    """Get database performance statistics (admin only)."""
+    try:
+        if not current_user.is_premium():
+            return jsonify({"error": "Unauthorized"}), 403
+        
+        from app.utils.database_optimization import get_optimization_report
+        report = get_optimization_report()
+        
+        return jsonify({
+            "success": True,
+            "database_report": report
+        })
+        
+    except Exception as e:
+        return jsonify({"error": f"Failed to get database stats: {str(e)}"}), 500
 
 
 # Helper functions

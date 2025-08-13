@@ -1,0 +1,530 @@
+{% extends "base.html" %}
+
+{% block title %}Retention Dashboard - Cibozer Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h2">🔄 Retention Dashboard</h1>
+                <div>
+                    <button class="btn btn-primary" onclick="processRetentionCampaigns()">
+                        <i class="fas fa-paper-plane"></i> Process Campaigns
+                    </button>
+                    <button class="btn btn-success" onclick="generateReport()">
+                        <i class="fas fa-chart-line"></i> Generate Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Users</p>
+                            <h3 class="mb-0">{{ total_users }}</h3>
+                        </div>
+                        <div class="metric-icon bg-primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">30-Day Retention</p>
+                            <h3 class="mb-0">{{ retention_rate_30d }}%</h3>
+                        </div>
+                        <div class="metric-icon bg-success">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">At Risk Users</p>
+                            <h3 class="mb-0 text-warning">{{ user_segments.at_risk + user_segments.churning }}</h3>
+                        </div>
+                        <div class="metric-icon bg-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Campaigns (7d)</p>
+                            <h3 class="mb-0">{{ campaigns_sent_7d }}</h3>
+                        </div>
+                        <div class="metric-icon bg-info">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Segments -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">User Engagement Segments</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <canvas id="segmentChart" height="80"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col">
+                            <div class="segment-card highly-engaged">
+                                <h6>Highly Engaged</h6>
+                                <h3>{{ user_segments.highly_engaged }}</h3>
+                                <small>Active daily</small>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="segment-card engaged">
+                                <h6>Engaged</h6>
+                                <h3>{{ user_segments.engaged }}</h3>
+                                <small>Active weekly</small>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="segment-card at-risk">
+                                <h6>At Risk</h6>
+                                <h3>{{ user_segments.at_risk }}</h3>
+                                <small>Declining activity</small>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="segment-card churning">
+                                <h6>Churning</h6>
+                                <h3>{{ user_segments.churning }}</h3>
+                                <small>Very low activity</small>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="segment-card dormant">
+                                <h6>Dormant</h6>
+                                <h3>{{ user_segments.dormant }}</h3>
+                                <small>Inactive 30+ days</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- High Risk Users -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">⚠️ High Churn Risk Users</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Risk Score</th>
+                                    <th>Days Inactive</th>
+                                    <th>Recommended Actions</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in high_risk_users %}
+                                <tr>
+                                    <td>
+                                        <small class="text-muted">#{{ user.user_id }}</small><br>
+                                        {{ user.email }}
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-danger" 
+                                                 style="width: {{ user.risk_score * 100 }}%">
+                                                {{ "%.1f"|format(user.risk_score * 100) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ user.days_inactive }} days</td>
+                                    <td>
+                                        <ul class="mb-0 small">
+                                            {% for rec in user.recommendations %}
+                                            <li>{{ rec }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-warning" 
+                                                    onclick="triggerChurnPrevention({{ user.user_id }}, 'email')">
+                                                <i class="fas fa-envelope"></i>
+                                            </button>
+                                            <button class="btn btn-success" 
+                                                    onclick="triggerChurnPrevention({{ user.user_id }}, 'credits')">
+                                                <i class="fas fa-gift"></i>
+                                            </button>
+                                            <button class="btn btn-info" 
+                                                    onclick="analyzeUser({{ user.user_id }})">
+                                                <i class="fas fa-chart-line"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Retention Strategies</h5>
+                </div>
+                <div class="card-body">
+                    <div class="retention-recommendations">
+                        {% for recommendation in recommended_actions %}
+                        <div class="alert alert-info mb-2">
+                            <i class="fas fa-lightbulb"></i> {{ recommendation }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6>Quick Actions</h6>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="segmentUsers()">
+                            <i class="fas fa-users"></i> Segment All Users
+                        </button>
+                        <button class="btn btn-outline-success" onclick="sendWinBackCampaign()">
+                            <i class="fas fa-heart"></i> Win-Back Campaign
+                        </button>
+                        <button class="btn btn-outline-warning" onclick="sendReEngagement()">
+                            <i class="fas fa-bell"></i> Re-engagement Push
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Campaign Performance -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📧 Campaign Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div id="campaignResults" class="alert alert-info">
+                        Click "Process Campaigns" to send retention emails to eligible users.
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <canvas id="retentionChart"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <canvas id="campaignChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.metric-card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.metric-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+}
+
+.segment-card {
+    text-align: center;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f8f9fa;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+}
+
+.segment-card:hover {
+    transform: translateY(-2px);
+}
+
+.segment-card.highly-engaged {
+    border-color: #28a745;
+}
+
+.segment-card.engaged {
+    border-color: #17a2b8;
+}
+
+.segment-card.at-risk {
+    border-color: #ffc107;
+}
+
+.segment-card.churning {
+    border-color: #fd7e14;
+}
+
+.segment-card.dormant {
+    border-color: #6c757d;
+}
+
+.retention-recommendations {
+    max-height: 300px;
+    overflow-y: auto;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Initialize charts
+document.addEventListener('DOMContentLoaded', function() {
+    // Segment Distribution Chart
+    const segmentCtx = document.getElementById('segmentChart').getContext('2d');
+    new Chart(segmentCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Highly Engaged', 'Engaged', 'At Risk', 'Churning', 'Dormant'],
+            datasets: [{
+                label: 'Users',
+                data: [
+                    {{ user_segments.highly_engaged }},
+                    {{ user_segments.engaged }},
+                    {{ user_segments.at_risk }},
+                    {{ user_segments.churning }},
+                    {{ user_segments.dormant }}
+                ],
+                backgroundColor: [
+                    '#28a745',
+                    '#17a2b8',
+                    '#ffc107',
+                    '#fd7e14',
+                    '#6c757d'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+
+// Process retention campaigns
+async function processRetentionCampaigns() {
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+    
+    try {
+        const response = await fetch('/retention/api/process-campaigns', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ batch_size: 100 })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            const resultsDiv = document.getElementById('campaignResults');
+            resultsDiv.className = 'alert alert-success';
+            resultsDiv.innerHTML = `
+                <strong>✅ Campaigns Processed!</strong><br>
+                Processed: ${data.results.processed} users<br>
+                Emails sent: ${data.results.emails_sent}<br>
+                ${Object.entries(data.results.campaigns_triggered || {})
+                    .map(([type, count]) => `${type}: ${count}`)
+                    .join('<br>')}
+            `;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error processing campaigns');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Process Campaigns';
+    }
+}
+
+// Trigger churn prevention
+async function triggerChurnPrevention(userId, action) {
+    try {
+        const response = await fetch(`/retention/api/churn-prevention/${userId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert(`✅ ${data.result}`);
+            location.reload();
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error triggering churn prevention');
+    }
+}
+
+// Analyze specific user
+async function analyzeUser(userId) {
+    try {
+        const response = await fetch(`/retention/api/analyze-user/${userId}`);
+        const data = await response.json();
+        
+        const modal = `
+            <div class="modal fade" id="userAnalysisModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">User Analysis: ${data.email}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <dl class="row">
+                                <dt class="col-sm-4">Engagement Level:</dt>
+                                <dd class="col-sm-8"><span class="badge bg-info">${data.engagement_level}</span></dd>
+                                
+                                <dt class="col-sm-4">Churn Risk Score:</dt>
+                                <dd class="col-sm-8">
+                                    <div class="progress">
+                                        <div class="progress-bar bg-danger" style="width: ${data.churn_risk_score * 100}%">
+                                            ${data.churn_risk_score * 100}%
+                                        </div>
+                                    </div>
+                                </dd>
+                                
+                                <dt class="col-sm-4">Last Active:</dt>
+                                <dd class="col-sm-8">${data.days_since_last_activity} days ago</dd>
+                                
+                                <dt class="col-sm-4">Total Meal Plans:</dt>
+                                <dd class="col-sm-8">${data.total_meal_plans}</dd>
+                                
+                                <dt class="col-sm-4">Monthly Activity:</dt>
+                                <dd class="col-sm-8">${data.monthly_activity} actions</dd>
+                                
+                                <dt class="col-sm-4">Recommendations:</dt>
+                                <dd class="col-sm-8">
+                                    <ul>
+                                        ${data.recommended_actions.map(r => `<li>${r}</li>`).join('')}
+                                    </ul>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', modal);
+        const modalEl = new bootstrap.Modal(document.getElementById('userAnalysisModal'));
+        modalEl.show();
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error analyzing user');
+    }
+}
+
+// Generate retention report
+async function generateReport() {
+    try {
+        const response = await fetch('/retention/api/retention-report');
+        const data = await response.json();
+        
+        console.log('Retention Report:', data);
+        alert('Report generated! Check console for details.');
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error generating report');
+    }
+}
+
+// Segment all users
+async function segmentUsers() {
+    try {
+        const response = await fetch('/retention/api/segment-users');
+        const data = await response.json();
+        
+        console.log('User Segments:', data);
+        alert(`Segmentation complete! 
+            Highly Engaged: ${data.summary.highly_engaged}
+            Engaged: ${data.summary.engaged}
+            At Risk: ${data.summary.at_risk}
+            Churning: ${data.summary.churning}
+            Dormant: ${data.summary.dormant}`);
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error segmenting users');
+    }
+}
+</script>
+{% endblock %}

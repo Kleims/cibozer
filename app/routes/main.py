@@ -479,3 +479,171 @@ def pricing():
 def contact():
     """Contact page."""
     return render_template("contact.html")
+
+
+# Conversion optimization functions
+def check_upgrade_trigger(user):
+    """Check if user should see upgrade prompt"""
+    from datetime import datetime, timezone
+    
+    # Don't show to premium users
+    if user.is_premium():
+        return False
+    
+    # Show if user has used 2+ credits this month
+    monthly_usage = user.get_monthly_usage()
+    if monthly_usage >= 2:
+        return True
+    
+    # Show if user is running low on credits
+    if user.credits_balance <= 1:
+        return True
+    
+    # Show after 3 days for engaged users
+    days_since_signup = (datetime.now(timezone.utc) - user.created_at).days
+    if days_since_signup >= 3 and monthly_usage > 0:
+        return True
+    
+    return False
+
+
+def get_personalized_upgrade_prompt(user):
+    """Get personalized upgrade prompt based on user behavior"""
+    monthly_usage = user.get_monthly_usage()
+    credits_left = user.credits_balance
+    
+    if credits_left <= 1:
+        return {
+            "type": "urgent",
+            "title": "🚨 Almost Out of Credits!",
+            "message": f"You have only {credits_left} credit{'s' if credits_left != 1 else ''} left. Upgrade to Pro for unlimited meal plans!",
+            "cta": "Upgrade Now to Continue",
+            "discount": 20 if monthly_usage >= 2 else 10
+        }
+    elif monthly_usage >= 2:
+        return {
+            "type": "engagement",
+            "title": "🔥 You're a Power User!",
+            "message": f"You've created {monthly_usage} meal plans this month. Save time with unlimited Pro features!",
+            "cta": "Unlock Unlimited Plans",
+            "discount": 20
+        }
+    else:
+        return {
+            "type": "value",
+            "title": "💡 Unlock More Features",
+            "message": "See what you're missing with Pro: PDF exports, grocery lists, and unlimited meal plans!",
+            "cta": "Try Pro for $7.99",
+            "discount": 15
+        }
+
+
+def get_premium_feature_teasers():
+    """Get teasers for premium features"""
+    return {
+        "pdf_export": {
+            "title": "📄 PDF Export",
+            "description": "Save and print beautiful meal plans",
+            "available_in": "Pro"
+        },
+        "grocery_lists": {
+            "title": "🛒 Smart Grocery Lists",
+            "description": "Automatically generated shopping lists", 
+            "available_in": "Pro"
+        },
+        "unlimited_plans": {
+            "title": "♾️ Unlimited Plans",
+            "description": "Create as many meal plans as you want",
+            "available_in": "Pro"
+        },
+        "family_planning": {
+            "title": "👨‍👩‍👧‍👦 Family Planning",
+            "description": "Scale recipes for 2-6 people",
+            "available_in": "Premium"
+        }
+    }
+
+
+@main_bp.route("/api/conversion-prompt")
+@login_required
+def get_conversion_prompt():
+    """Get conversion prompt for current user"""
+    if current_user.is_premium():
+        return jsonify({"show_prompt": False})
+    
+    should_show = check_upgrade_trigger(current_user)
+    if not should_show:
+        return jsonify({"show_prompt": False})
+    
+    prompt_data = get_personalized_upgrade_prompt(current_user)
+    
+    return jsonify({
+        "show_prompt": True,
+        "prompt": prompt_data,
+        "user_stats": {
+            "monthly_usage": current_user.get_monthly_usage(),
+            "credits_remaining": current_user.credits_balance,
+            "days_since_signup": (datetime.now(timezone.utc) - current_user.created_at).days
+        }
+    })
+
+
+@main_bp.route("/api/feature-gate/<feature>")
+@login_required  
+def feature_gate(feature):
+    """Handle feature gating for conversion"""
+    # Track feature gate hit
+    usage_log = UsageLog(
+        user_id=current_user.id,
+        action=f"feature_gate_hit",
+        resource_type="feature_gate",
+        metadata={"feature": feature}
+    )
+    db.session.add(usage_log)
+    db.session.commit()
+    
+    feature_gates = {
+        "pdf_export": {
+            "required_tier": "pro",
+            "title": "PDF Export",
+            "description": "Create beautiful, printable meal plans and grocery lists",
+            "benefits": ["Professional formatting", "Offline access", "Easy sharing"]
+        },
+        "grocery_list": {
+            "required_tier": "pro", 
+            "title": "Smart Grocery Lists",
+            "description": "Automatically generated shopping lists with quantities",
+            "benefits": ["Save shopping time", "Reduce food waste", "Never forget ingredients"]
+        },
+        "family_planning": {
+            "required_tier": "premium",
+            "title": "Family Meal Planning",
+            "description": "Scale recipes for 2-6 people automatically", 
+            "benefits": ["Perfect portions", "Cost-effective", "Family-friendly meals"]
+        }
+    }
+    
+    if feature not in feature_gates:
+        return jsonify({"error": "Unknown feature"}), 404
+    
+    gate_info = feature_gates[feature]
+    required_tier = gate_info["required_tier"]
+    
+    # Check if user has access
+    user_tier = current_user.subscription_tier
+    has_access = (
+        (required_tier == "pro" and user_tier in ["pro", "premium"]) or
+        (required_tier == "premium" and user_tier == "premium")
+    )
+    
+    if has_access:
+        return jsonify({"has_access": True})
+    
+    # Return upgrade prompt
+    return jsonify({
+        "has_access": False,
+        "gate_info": gate_info,
+        "current_tier": user_tier,
+        "upgrade_url": url_for("auth.upgrade", feature=feature),
+        "discount_available": True
+    })

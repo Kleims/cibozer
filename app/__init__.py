@@ -22,6 +22,24 @@ def create_app(config_name=None):
 
     # Initialize extensions
     init_extensions(app)
+    
+    # Initialize enhanced meal cache
+    try:
+        from app.services.enhanced_meal_cache import init_meal_cache
+        init_meal_cache(app)
+    except ImportError:
+        app.logger.warning("Enhanced meal cache not available")
+    
+    # Initialize database optimization (only in production)
+    if not app.debug and not app.testing:
+        try:
+            from app.utils.database_optimization import setup_query_monitoring, db_optimizer
+            # Run basic optimizations on startup
+            with app.app_context():
+                db_optimizer.optimize_database_settings()
+                app.logger.info("Database optimization applied")
+        except Exception as e:
+            app.logger.warning(f"Database optimization failed: {e}")
 
     # Initialize Flask-Migrate
     migrate = Migrate(app, db)
@@ -58,13 +76,16 @@ def register_blueprints(app):
     """Register application blueprints."""
     from app.routes.admin import admin_bp
     from app.routes.analytics import analytics_bp
+    from app.routes.analytics_api import analytics_api_bp
     from app.routes.api import api_bp
     from app.routes.auth import auth_bp
     from app.routes.debug_setup import debug_bp
     from app.routes.logs import logs_bp
     from app.routes.main import main_bp
     from app.routes.monitoring import monitoring_bp
+    from app.routes.onboarding import onboarding_bp
     from app.routes.payment import payments_bp as payment_bp
+    from app.routes.retention import retention_bp
     from app.routes.share import share_bp
     from app.routes.sla import sla_bp
     from app.routes.tracing import tracing_bp
@@ -74,9 +95,12 @@ def register_blueprints(app):
     app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(payment_bp, url_prefix="/payment")
     app.register_blueprint(share_bp, url_prefix="/share")
+    app.register_blueprint(onboarding_bp)
+    app.register_blueprint(retention_bp)
     app.register_blueprint(api_bp)
     app.register_blueprint(monitoring_bp)
     app.register_blueprint(analytics_bp)
+    app.register_blueprint(analytics_api_bp)
     app.register_blueprint(tracing_bp)
     app.register_blueprint(logs_bp)
     app.register_blueprint(sla_bp)

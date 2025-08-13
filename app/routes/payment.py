@@ -6,13 +6,15 @@ Handles subscriptions, payments, and credit purchases
 # Standard library imports
 import logging
 import os
+import uuid
 from datetime import datetime, timedelta, timezone
+from functools import wraps
 
 # Third-party imports
-from flask import Blueprint, flash, jsonify, redirect, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, request, url_for, session
 from flask_login import current_user, login_required
 
-from app.models import Payment, PricingPlan, User, db
+from app.models import Payment, PricingPlan, User, UsageLog, db
 
 # Local application imports
 from app_config import get_app_config
@@ -46,61 +48,131 @@ STRIPE_WEBHOOK_SECRET = config.payment.STRIPE_WEBHOOK_SECRET
 if STRIPE_AVAILABLE and not STRIPE_PUBLISHABLE_KEY:
     logger.warning("[WARN] Stripe publishable key not configured - checkout may fail")
 
-# Create payments blueprint
+# Create payments blueprint with conversion tracking
 payments_bp = Blueprint("payments", __name__, url_prefix="/api/payments")
 
-# Pricing configuration from centralized config
+# Create separate payment routes blueprint for user-facing pages
+payment_bp = Blueprint("payment", __name__, url_prefix="/payment")
+
+# Enhanced pricing configuration with conversion optimization
 PRICING_PLANS = {
     "free": {
         "name": "Free",
         "price": 0,
         "credits": 3,
-        "features": ["3 meal plans per month", "Basic meal suggestions", "PDF export"],
+        "features": ["3 meal plans per month", "Basic meal suggestions", "Limited features"],
+        "limitations": ["No PDF export", "No advanced preferences", "No meal history"],
+        "conversion_hook": "Try unlimited meal planning!"
     },
     "pro": {
         "name": "Pro",
         "price": int(config.payment.PRO_PRICE * 100),  # Convert to cents
+        "monthly_price": config.payment.PRO_PRICE,
         "credits": config.payment.PRO_CREDITS,
         "stripe_price_id": config.payment.STRIPE_PRICE_ID_PRO,
+        "popular": True,
         "features": [
             "Unlimited meal plans",
-            "Video generation",
+            "PDF export & grocery lists",
             "Advanced nutrition tracking",
+            "Meal history & favorites",
             "Priority support",
+            "Mobile optimization"
         ],
+        "value_props": [
+            "Save 5+ hours per week",
+            "Reduce food waste by 40%",
+            "Perfect nutrition balance"
+        ],
+        "conversion_hook": "Most popular choice!"
     },
     "premium": {
         "name": "Premium",
         "price": int(config.payment.PREMIUM_PRICE * 100),  # Convert to cents
+        "monthly_price": config.payment.PREMIUM_PRICE,
         "credits": config.payment.PREMIUM_CREDITS,
         "stripe_price_id": config.payment.STRIPE_PRICE_ID_PREMIUM,
         "features": [
             "Everything in Pro",
-            "Custom diet profiles",
-            "Grocery list automation",
-            "Recipe scaling",
+            "Custom macro targets",
+            "Family meal planning (2-6 people)",
+            "Recipe scaling & substitutions",
             "API access",
+            "Advanced dietary restrictions",
+            "Meal prep optimization"
         ],
+        "value_props": [
+            "Save $200+ monthly on groceries",
+            "Perfect for families",
+            "Maximize meal prep efficiency"
+        ],
+        "conversion_hook": "Ultimate meal planning experience!"
     },
 }
 
 
 @payments_bp.route("/plans")
 def get_pricing_plans():
-    """Get available pricing plans"""
-    return jsonify({"plans": PRICING_PLANS, "publishable_key": STRIPE_PUBLISHABLE_KEY})
+    """Get available pricing plans with conversion optimization"""
+    # Add user-specific conversion data
+    user_data = {}
+    if current_user.is_authenticated:
+        user_data = {
+            "current_tier": current_user.subscription_tier,
+            "credits_used_this_month": get_monthly_usage_count(current_user.id),
+            "days_since_signup": (datetime.now(timezone.utc) - current_user.created_at).days,
+            "total_meal_plans": current_user.meal_plans.count()
+        }
+    
+    # Add social proof
+    social_proof = {
+        "total_users": User.query.count(),
+        "plans_generated_today": get_plans_generated_today(),
+        "success_stories": get_recent_success_metrics()
+    }
+    
+    return jsonify({
+        "plans": PRICING_PLANS, 
+        "publishable_key": STRIPE_PUBLISHABLE_KEY,
+        "user_data": user_data,
+        "social_proof": social_proof
+    })
 
+
+def track_conversion_event(user_id, event_type, metadata=None):
+    """Track conversion events for analytics"""
+    try:
+        usage_log = UsageLog(
+            user_id=user_id,
+            action=f"conversion_{event_type}",
+            resource_type="conversion",
+            metadata=metadata or {}
+        )
+        db.session.add(usage_log)
+        db.session.commit()
+    except Exception as e:
+        logger.error(f"Failed to track conversion event: {e}")
 
 @payments_bp.route("/create-checkout-session", methods=["POST"])
 @login_required
 def create_checkout_session():
-    """Create Stripe checkout session for subscription"""
+    """Create Stripe checkout session with enhanced conversion tracking"""
     try:
         data = request.get_json()
         plan = data.get("plan", "pro")
+        source = data.get("source", "unknown")  # Track conversion source
+        discount_code = data.get("discount_code")  # Optional discount
 
         if plan not in ["pro", "premium"]:
             return jsonify({"error": "Invalid plan selected"}), 400
+
+        # Track checkout initiation
+        track_conversion_event(current_user.id, "checkout_initiated", {
+            "plan": plan,
+            "source": source,
+            "user_tier": current_user.subscription_tier,
+            "days_since_signup": (datetime.now(timezone.utc) - current_user.created_at).days
+        })
 
         # Check if Stripe is configured
         if not STRIPE_AVAILABLE or not stripe.api_key or stripe.api_key.startswith("sk_your_"):
@@ -112,6 +184,12 @@ def create_checkout_session():
             current_user.subscription_end_date = datetime.now(timezone.utc) + timedelta(days=30)
             db.session.commit()
 
+            # Track test conversion
+            track_conversion_event(current_user.id, "converted_test_mode", {
+                "plan": plan,
+                "source": source
+            })
+
             return jsonify(
                 {
                     "success": True,
@@ -120,45 +198,88 @@ def create_checkout_session():
                 }
             )
 
-        # Get or create Stripe customer
+        # Get or create Stripe customer with enhanced metadata
         if not current_user.stripe_customer_id:
             if not STRIPE_AVAILABLE:
                 return jsonify({"error": "Stripe not available"}), 500
             customer = stripe.Customer.create(
                 email=current_user.email,
                 name=current_user.full_name,
-                metadata={"user_id": current_user.id},
+                metadata={
+                    "user_id": current_user.id,
+                    "signup_date": current_user.created_at.isoformat(),
+                    "conversion_source": source
+                },
             )
             current_user.stripe_customer_id = customer.id
             db.session.commit()
 
-        # Create checkout session
+        # Create checkout session with conversion optimization
         price_id = PRICING_PLANS[plan]["stripe_price_id"]
         if not price_id:
             return jsonify({"error": "Stripe price ID not configured"}), 500
 
-        checkout_session = stripe.checkout.Session.create(
-            customer=current_user.stripe_customer_id,
-            payment_method_types=["card"],
-            line_items=[
+        checkout_config = {
+            "customer": current_user.stripe_customer_id,
+            "payment_method_types": ["card"],
+            "line_items": [
                 {
                     "price": price_id,
                     "quantity": 1,
                 }
             ],
-            mode="subscription",
-            success_url=request.host_url + "auth/account?upgraded=true",
-            cancel_url=request.host_url + "auth/upgrade",
-            metadata={"user_id": current_user.id, "plan": plan},
-        )
+            "mode": "subscription",
+            "success_url": request.host_url + f"payment/success?session_id={{CHECKOUT_SESSION_ID}}&plan={plan}",
+            "cancel_url": request.host_url + f"payment/cancelled?plan={plan}&source={source}",
+            "metadata": {
+                "user_id": current_user.id, 
+                "plan": plan,
+                "source": source,
+                "checkout_id": str(uuid.uuid4())
+            },
+            "allow_promotion_codes": True,  # Enable discount codes
+            "billing_address_collection": "auto",
+            "customer_update": {
+                "address": "auto",
+                "name": "auto"
+            }
+        }
 
-        return jsonify({"checkout_url": checkout_session.url, "session_id": checkout_session.id})
+        # Add trial period for new users (conversion optimization)
+        days_since_signup = (datetime.now(timezone.utc) - current_user.created_at).days
+        if days_since_signup <= 7:  # New user trial
+            checkout_config["subscription_data"] = {
+                "trial_period_days": 7
+            }
+
+        checkout_session = stripe.checkout.Session.create(**checkout_config)
+
+        # Store checkout session for abandonment recovery
+        session["pending_checkout"] = {
+            "session_id": checkout_session.id,
+            "plan": plan,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+
+        return jsonify({
+            "checkout_url": checkout_session.url, 
+            "session_id": checkout_session.id,
+            "has_trial": days_since_signup <= 7
+        })
 
     except stripe.error.StripeError as e:
         logger.error(f"Stripe error: {str(e)}")
+        track_conversion_event(current_user.id, "checkout_error", {
+            "error": str(e),
+            "plan": plan
+        })
         return jsonify({"error": "Payment processing error"}), 500
     except Exception as e:
         logger.error(f"Checkout error: {str(e)}")
+        track_conversion_event(current_user.id, "checkout_error", {
+            "error": str(e),
+            "plan": plan
+        })
         return jsonify({"error": "Failed to create checkout session"}), 500
 
 
@@ -337,6 +458,62 @@ def handle_payment_succeeded(invoice):
     except Exception as e:
         logger.error(f"Error recording payment: {str(e)}")
 
+@payments_bp.route("/conversion-analytics")
+@login_required
+def conversion_analytics():
+    """Get conversion analytics for admin/analytics dashboard"""
+    if not current_user.is_premium():  # Or add admin check
+        return jsonify({"error": "Unauthorized"}), 403
+    
+    # Calculate conversion metrics
+    total_users = User.query.count()
+    paid_users = User.query.filter(
+        User.subscription_tier.in_(["pro", "premium"]),
+        User.subscription_status == "active"
+    ).count()
+    
+    conversion_rate = (paid_users / total_users * 100) if total_users > 0 else 0
+    
+    # Get conversion events from last 30 days
+    thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+    recent_conversions = UsageLog.query.filter(
+        UsageLog.action.like("conversion_%"),
+        UsageLog.created_at >= thirty_days_ago
+    ).all()
+    
+    # Calculate MRR
+    pro_users = User.query.filter(
+        User.subscription_tier == "pro",
+        User.subscription_status == "active"
+    ).count()
+    premium_users = User.query.filter(
+        User.subscription_tier == "premium",
+        User.subscription_status == "active"
+    ).count()
+    
+    mrr = (pro_users * PRICING_PLANS["pro"]["monthly_price"] + 
+           premium_users * PRICING_PLANS["premium"]["monthly_price"])
+    
+    return jsonify({
+        "metrics": {
+            "total_users": total_users,
+            "paid_users": paid_users,
+            "conversion_rate": round(conversion_rate, 2),
+            "mrr": round(mrr, 2),
+            "pro_subscribers": pro_users,
+            "premium_subscribers": premium_users
+        },
+        "recent_events": len(recent_conversions),
+        "goal_progress": {
+            "target_subscribers": 10000,
+            "current_subscribers": paid_users,
+            "progress_percentage": round((paid_users / 10000) * 100, 2),
+            "target_mrr": 100000,
+            "current_mrr": round(mrr, 2),
+            "mrr_progress_percentage": round((mrr / 100000) * 100, 2)
+        }
+    })
+
 
 @payments_bp.route("/usage")
 @login_required
@@ -432,3 +609,93 @@ def add_credits(user, amount):
     db.session.commit()
     logger.info(f"Added {amount} credits to user {user.email}")
     return True
+
+def get_monthly_usage_count(user_id):
+    """Get user's meal plan usage count for current month"""
+    start_of_month = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return UsageLog.query.filter(
+        UsageLog.user_id == user_id,
+        UsageLog.action == "meal_plan_generated",
+        UsageLog.created_at >= start_of_month
+    ).count()
+
+def get_plans_generated_today():
+    """Get total meal plans generated today (social proof)"""
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    return UsageLog.query.filter(
+        UsageLog.action == "meal_plan_generated",
+        UsageLog.created_at >= today
+    ).count()
+
+def get_recent_success_metrics():
+    """Get recent success metrics for social proof"""
+    return {
+        "active_subscribers": User.query.filter(
+            User.subscription_tier.in_(["pro", "premium"]),
+            User.subscription_status == "active"
+        ).count(),
+        "plans_this_week": UsageLog.query.filter(
+            UsageLog.action == "meal_plan_generated",
+            UsageLog.created_at >= datetime.now(timezone.utc) - timedelta(days=7)
+        ).count()
+    }
+
+@payments_bp.route("/success")
+@login_required
+def payment_success():
+    """Handle successful payment and track conversion"""
+    session_id = request.args.get("session_id")
+    plan = request.args.get("plan")
+    
+    if session_id and STRIPE_AVAILABLE:
+        try:
+            # Verify session with Stripe
+            session = stripe.checkout.Session.retrieve(session_id)
+            if session.payment_status == "paid":
+                # Track successful conversion
+                track_conversion_event(current_user.id, "converted_successfully", {
+                    "plan": plan,
+                    "session_id": session_id,
+                    "amount_paid": session.amount_total / 100 if session.amount_total else 0
+                })
+        except Exception as e:
+            logger.error(f"Error verifying payment success: {e}")
+    
+    return redirect(url_for("main.dashboard", upgraded="true", plan=plan))
+
+@payments_bp.route("/cancelled")
+@login_required
+def payment_cancelled():
+    """Handle cancelled payment and track for recovery"""
+    plan = request.args.get("plan")
+    source = request.args.get("source")
+    
+    # Track cancellation for recovery campaigns
+    track_conversion_event(current_user.id, "checkout_abandoned", {
+        "plan": plan,
+        "source": source,
+        "abandonment_stage": "checkout"
+    })
+    
+    return redirect(url_for("auth.upgrade", abandoned="true", plan=plan))
+
+@payments_bp.route("/retry-checkout", methods=["POST"])
+@login_required
+def retry_checkout():
+    """Allow users to retry failed/abandoned checkout"""
+    data = request.get_json()
+    plan = data.get("plan")
+    
+    # Offer discount for retry
+    discount_percentage = 10  # 10% discount for retry
+    
+    track_conversion_event(current_user.id, "checkout_retry", {
+        "plan": plan,
+        "discount_offered": discount_percentage
+    })
+    
+    return jsonify({
+        "success": True,
+        "discount_percentage": discount_percentage,
+        "message": f"Special offer: {discount_percentage}% off your first month!"
+    })

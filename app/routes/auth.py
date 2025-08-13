@@ -139,8 +139,8 @@ def register():
         # Log in user
         login_user(user)
 
-        # Redirect to onboarding instead of dashboard
-        return redirect(url_for("main.onboarding"))
+        # Redirect to conversion-optimized onboarding
+        return redirect(url_for("onboarding.index"))
 
     return render_template("auth/register.html")
 

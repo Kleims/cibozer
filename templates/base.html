@@ -17,6 +17,8 @@
     <link href="{{ url_for('static', filename='css/style.css') }}?v={{ range(1000, 9999) | random }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/touch-targets.css') }}?v={{ range(1000, 9999) | random }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/mobile-enhancements.css') }}?v={{ range(1000, 9999) | random }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/enhanced-mobile.css') }}?v={{ range(1000, 9999) | random }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/responsive-enhancements.css') }}?v={{ range(1000, 9999) | random }}" rel="stylesheet">
     
     {% block head %}{% endblock %}
 </head>
@@ -143,6 +145,7 @@
         <script src="{{ url_for('static', filename='js/touch-gestures.js') }}?v={{ range(1000, 9999) | random }}"></script>
         <script src="{{ url_for('static', filename='js/keyboard-navigation.js') }}?v={{ range(1000, 9999) | random }}"></script>
         <script src="{{ url_for('static', filename='js/cibozer-clean.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/enhanced-mobile.js') }}?v={{ range(1000, 9999) | random }}"></script>
     {% endif %}
     
     {% block scripts %}{% endblock %}

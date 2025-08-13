@@ -7,6 +7,7 @@ from .meal_plan import MealPlanShare, SavedMealPlan, SharedMealPlan
 from .payment import Payment, PricingPlan
 from .usage import APIKey, UsageLog
 from .user import User
+from .user_preferences import UserPreferences, OnboardingProgress
 
 __all__ = [
     "db",
@@ -19,4 +20,6 @@ __all__ = [
     "UsageLog",
     "APIKey",
     "ErrorLog",
+    "UserPreferences",
+    "OnboardingProgress",
 ]

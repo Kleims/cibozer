@@ -12,6 +12,47 @@ class ProductionConfig(Config):
     if SQLALCHEMY_DATABASE_URI and SQLALCHEMY_DATABASE_URI.startswith('postgres://'):
         SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace('postgres://', 'postgresql://', 1)
     
+    # Enhanced PostgreSQL settings for production
+    if SQLALCHEMY_DATABASE_URI and 'postgresql' in SQLALCHEMY_DATABASE_URI:
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            'pool_size': int(os.environ.get('DB_POOL_SIZE', '20')),
+            'max_overflow': int(os.environ.get('DB_MAX_OVERFLOW', '30')),
+            'pool_recycle': int(os.environ.get('DB_POOL_RECYCLE', '1800')),  # 30 minutes
+            'pool_pre_ping': True,
+            'pool_timeout': int(os.environ.get('DB_POOL_TIMEOUT', '30')),
+            'pool_reset_on_return': 'commit',
+            'echo': False,  # Disable SQL logging in production
+            'future': True,
+            'connect_args': {
+                'connect_timeout': int(os.environ.get('DB_CONNECT_TIMEOUT', '30')),
+                'server_side_cursors': False,
+                'application_name': 'Cibozer-Production',
+                'options': '-c statement_timeout=30000',  # 30 second statement timeout
+                'sslmode': os.environ.get('DB_SSL_MODE', 'prefer'),
+                'keepalives_idle': 600,
+                'keepalives_interval': 30,
+                'keepalives_count': 3,
+            }
+        }
+    else:
+        # Fallback to SQLite configuration (enhanced from parent)
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            'pool_size': 20,
+            'max_overflow': 30,
+            'pool_recycle': 1800,
+            'pool_pre_ping': True,
+            'pool_timeout': 20,
+            'pool_reset_on_return': 'commit',
+            'echo': False,
+            'future': True,
+            'connect_args': {
+                'timeout': 20,
+                'check_same_thread': False,
+                'isolation_level': None,
+                'cached_statements': 100,
+            }
+        }
+    
     # Enhanced Security Settings
     SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', 'true').lower() == 'true'
     SESSION_COOKIE_HTTPONLY = os.environ.get('SESSION_COOKIE_HTTPONLY', 'true').lower() == 'true'

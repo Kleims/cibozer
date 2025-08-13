@@ -19,8 +19,11 @@ Cibozer is a production Flask application for AI-powered meal planning with subs
 - **Blueprints**: 
   - `auth.py` - Authentication (login, registration, password reset)
   - `admin.py` - Admin dashboard with analytics
-  - `payments.py` - Stripe payment processing
+  - `payments.py` - Stripe payment processing with conversion tracking
   - `share_routes.py` - Meal plan sharing functionality
+  - `onboarding.py` - Conversion-optimized onboarding flow (Sprint 2)
+  - `retention.py` - Automated retention and re-engagement (Sprint 2)
+  - `analytics_api.py` - Conversion analytics and A/B testing (Sprint 2)
 - **Enhanced Meal Planning System**:
   - `mega_template_integration.py` - Master collection of 90+ meal templates
   - `flexible_meal_optimizer.py` - Advanced meal optimizer with user preference filtering
@@ -44,9 +47,11 @@ Cibozer is a production Flask application for AI-powered meal planning with subs
 ### Data Models (`models.py`)
 - **User**: Authentication, subscription tracking, credits system
 - **SavedMealPlan**: Stored meal plans with JSON data
-- **Payment**: Transaction records
+- **Payment**: Transaction records with Stripe integration
 - **SharedMealPlan**: Public sharing with unique URLs
 - **UsageLog**: Analytics and tracking
+- **UserPreferences**: User preference tracking and personalization (Sprint 2)
+- **OnboardingProgress**: Onboarding flow tracking (Sprint 2)
 
 ## Commands
 
@@ -85,6 +90,10 @@ python validate_deployment.py
 python scripts/setup_admin.py          # Alternative admin setup
 python agents/apex.py                  # Advanced project automation
 python demo_flexible_features.py      # Demo meal planning features
+
+# Sprint 2 - Conversion optimization scripts
+python migrations/add_sprint2_tables.py   # Add UserPreferences and OnboardingProgress tables
+python scripts/validate_sprint2.py        # Validate Sprint 2 implementation
 ```
 
 ### Testing
@@ -297,6 +306,72 @@ vietnamese_pho = MEGA_MEAL_TEMPLATES['vietnamese_pho_bowl']
 print(vietnamese_pho['cooking_instructions'])  # Full recipe steps
 ```
 
+## Sprint 2: Conversion Machine Features
+
+### Conversion Optimization Infrastructure
+Successfully implemented comprehensive conversion optimization system targeting 15% free-to-paid conversion rate:
+
+#### 1. Enhanced Payment System
+- **Stripe Integration**: Production-ready with webhooks and retry logic
+- **Smart Recovery**: Abandoned cart recovery, payment retry mechanisms
+- **Social Proof**: Real-time subscriber counts and success metrics
+
+#### 2. Conversion-Optimized Onboarding
+- **Progressive Onboarding**: Step-by-step value demonstration
+- **Sample Generation**: Free sample meal plan during onboarding
+- **Personalization Collection**: Diet preferences, goals, constraints
+- **Progress Tracking**: Visual progress indicators and completion rewards
+
+#### 3. User Preference & Personalization
+- **UserPreferences Model**: Comprehensive preference tracking
+- **OnboardingProgress Model**: Onboarding completion tracking
+- **Conversion Scoring**: Likelihood-to-convert scoring algorithm
+- **Targeted Recommendations**: Personalized upgrade prompts
+
+#### 4. Conversion Analytics & A/B Testing
+- **Funnel Analytics**: Signup → First Plan → Second Plan → Premium
+- **Cohort Analysis**: Weekly cohort conversion tracking
+- **A/B Testing Framework**: Test pricing, messaging, features
+- **Real-time Dashboards**: Conversion metrics and trends
+
+#### 5. Mobile Conversion Optimization
+- **Swipe Gestures**: Swipe-to-upgrade from right edge
+- **Exit Intent**: Mobile-specific exit intent detection
+- **Smart Prompts**: Context-aware upgrade prompts
+- **Haptic Feedback**: Tactile engagement for conversion events
+- **Progressive Web App**: Enhanced mobile experience
+
+#### 6. Retention Automation System
+- **Engagement Segmentation**: 5-level user segmentation
+- **Churn Risk Scoring**: Predictive churn algorithm (0-1 scale)
+- **Email Campaigns**: 6 automated campaign types
+- **Win-Back Offers**: 30% discount for dormant users
+- **Retention Dashboard**: Admin control center for interventions
+
+### Sprint 2 API Endpoints
+```
+# Onboarding
+GET  /onboarding                    # Onboarding flow start
+POST /api/generate-sample-plan      # Free sample during onboarding
+POST /api/save-preferences          # Save user preferences
+GET  /api/onboarding-progress       # Check onboarding status
+
+# Analytics
+POST /api/analytics/track           # Track conversion events
+GET  /api/analytics/conversion-overview  # Conversion metrics
+GET  /api/analytics/revenue         # Revenue analytics
+GET  /api/analytics/user-score/<id> # User conversion score
+POST /api/analytics/ab-test/<name>  # A/B test tracking
+
+# Retention
+GET  /retention/dashboard           # Admin retention dashboard
+GET  /retention/api/analyze-user/<id>  # User retention analysis
+POST /retention/api/process-campaigns  # Process email campaigns
+GET  /retention/api/segment-users   # User segmentation
+GET  /retention/claim-gift          # Claim retention offers
+POST /retention/api/churn-prevention/<id>  # Manual interventions
+```
+
 ## Testing Strategy
 
 - **Unit Tests**: Models, services, utilities, meal optimization algorithms  
@@ -305,6 +380,7 @@ print(vietnamese_pho['cooking_instructions'])  # Full recipe steps
 - **Performance Tests**: Load testing, template search optimization  
 - **Security Tests**: SQL injection, XSS, CSRF protection
 - **Nutrition Tests**: Sodium/fiber validation, dietary compliance
+- **Conversion Tests**: A/B testing, funnel tracking, retention flows
 
 Test coverage target: 90%+
 

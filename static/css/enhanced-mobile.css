@@ -1,0 +1,704 @@
+/**
+ * Enhanced Mobile-First Responsive Design for Cibozer
+ * Optimized for modern meal planning workflows and touch interactions
+ */
+
+/* Mobile-first base styles */
+:root {
+    /* Mobile-optimized spacing */
+    --mobile-padding: 16px;
+    --mobile-margin: 12px;
+    --mobile-border-radius: 12px;
+    --mobile-touch-target: 44px;
+    
+    /* Mobile-optimized typography */
+    --mobile-font-size-xs: 12px;
+    --mobile-font-size-sm: 14px;
+    --mobile-font-size-base: 16px;
+    --mobile-font-size-lg: 18px;
+    --mobile-font-size-xl: 24px;
+    
+    /* Animation performance optimizations */
+    --mobile-transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+    --mobile-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* Enhanced viewport settings */
+@viewport {
+    width: device-width;
+    initial-scale: 1;
+    user-scalable: yes;
+}
+
+/* Base mobile improvements */
+body {
+    font-size: var(--mobile-font-size-base);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Enhanced touch targets */
+.btn, .form-control, .form-select, .form-check-input, a, button, input, select, textarea {
+    min-height: var(--mobile-touch-target);
+    min-width: var(--mobile-touch-target);
+}
+
+/* Mobile-optimized meal planning interface */
+@media (max-width: 767.98px) {
+    /* Container adjustments */
+    .container-fluid {
+        padding-left: var(--mobile-padding);
+        padding-right: var(--mobile-padding);
+    }
+    
+    /* Hero section mobile optimization */
+    .hero-section {
+        min-height: 60vh;
+        padding: 2rem 0;
+        text-align: center;
+    }
+    
+    .hero-section h1 {
+        font-size: 2rem;
+        line-height: 1.2;
+        margin-bottom: 1rem;
+    }
+    
+    .hero-section .lead {
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+    
+    /* Mobile meal plan form */
+    .meal-plan-form {
+        background: white;
+        border-radius: var(--mobile-border-radius);
+        padding: 1.5rem;
+        margin: 1rem 0;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    
+    .meal-plan-form .row {
+        margin: 0 -8px;
+    }
+    
+    .meal-plan-form .col-sm-6,
+    .meal-plan-form .col-md-4 {
+        padding: 0 8px;
+        margin-bottom: 1rem;
+    }
+    
+    /* Mobile form controls */
+    .form-control, .form-select {
+        font-size: var(--mobile-font-size-base);
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+        outline: none;
+    }
+    
+    /* Mobile button improvements */
+    .btn {
+        font-size: var(--mobile-font-size-base);
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: var(--mobile-transition);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-primary {
+        background: var(--gradient-primary);
+        border: none;
+        color: white;
+    }
+    
+    .btn-primary:hover, .btn-primary:focus {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+    }
+    
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+    
+    /* Mobile-optimized loading states */
+    .btn.loading {
+        pointer-events: none;
+        position: relative;
+    }
+    
+    .btn.loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 20px;
+        height: 20px;
+        margin: -10px 0 0 -10px;
+        border: 2px solid transparent;
+        border-top: 2px solid currentColor;
+        border-radius: 50%;
+        animation: mobile-spin 1s linear infinite;
+    }
+    
+    @keyframes mobile-spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Mobile meal plan results */
+    .meal-plan-results {
+        background: white;
+        border-radius: var(--mobile-border-radius);
+        margin-top: 2rem;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    
+    .meal-card {
+        border: none;
+        border-bottom: 1px solid #f8f9fa;
+        border-radius: 0;
+        margin-bottom: 0;
+    }
+    
+    .meal-card:last-child {
+        border-bottom: none;
+    }
+    
+    .meal-card-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 1rem;
+        font-weight: 600;
+        font-size: var(--mobile-font-size-lg);
+        color: var(--text-primary);
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .meal-card-body {
+        padding: 1rem;
+    }
+    
+    /* Mobile ingredient list */
+    .ingredient-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .ingredient-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid #f8f9fa;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: var(--mobile-font-size-sm);
+    }
+    
+    .ingredient-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .ingredient-name {
+        flex: 1;
+        font-weight: 500;
+    }
+    
+    .ingredient-amount {
+        color: var(--text-secondary);
+        font-size: var(--mobile-font-size-xs);
+        white-space: nowrap;
+        margin-left: 12px;
+    }
+    
+    /* Mobile nutrition summary */
+    .nutrition-summary {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: var(--mobile-border-radius);
+        padding: 1rem;
+        margin: 1rem 0;
+    }
+    
+    .nutrition-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    
+    .nutrition-item {
+        text-align: center;
+        padding: 12px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    
+    .nutrition-value {
+        font-size: var(--mobile-font-size-lg);
+        font-weight: 700;
+        color: var(--primary-color);
+        display: block;
+    }
+    
+    .nutrition-label {
+        font-size: var(--mobile-font-size-xs);
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 4px;
+    }
+    
+    /* Mobile action buttons */
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 0 0 var(--mobile-border-radius) var(--mobile-border-radius);
+    }
+    
+    .action-buttons .btn {
+        width: 100%;
+        justify-content: center;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    /* Mobile navigation */
+    .navbar-toggler {
+        border: none;
+        padding: 8px;
+        border-radius: 6px;
+        transition: var(--mobile-transition);
+    }
+    
+    .navbar-toggler:focus {
+        box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+    }
+    
+    .navbar-nav {
+        padding-top: 1rem;
+    }
+    
+    .nav-link {
+        padding: 12px 16px;
+        font-weight: 500;
+        border-radius: 6px;
+        margin: 2px 0;
+        transition: var(--mobile-transition);
+    }
+    
+    .nav-link:hover, .nav-link:focus {
+        background-color: rgba(46, 204, 113, 0.1);
+        color: var(--primary-color);
+    }
+    
+    /* Mobile modal enhancements */
+    .modal-dialog {
+        margin: 1rem;
+        max-width: calc(100vw - 2rem);
+    }
+    
+    .modal-content {
+        border-radius: var(--mobile-border-radius);
+        border: none;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    }
+    
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+        max-height: 60vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .modal-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #f8f9fa;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .modal-footer .btn {
+        width: 100%;
+        margin: 0;
+    }
+    
+    /* Enhanced mobile loading modal */
+    .loading-modal .modal-dialog {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 2rem);
+    }
+    
+    .loading-content {
+        text-align: center;
+        padding: 2rem;
+        background: white;
+        border-radius: var(--mobile-border-radius);
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        max-width: 320px;
+        width: 100%;
+    }
+    
+    .loading-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 1.5rem;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: mobile-pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes mobile-pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .loading-icon i {
+        color: white;
+        font-size: 24px;
+    }
+    
+    .loading-title {
+        font-size: var(--mobile-font-size-lg);
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .loading-message {
+        font-size: var(--mobile-font-size-sm);
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+    
+    .loading-progress {
+        width: 100%;
+        height: 4px;
+        background: #f8f9fa;
+        border-radius: 2px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+    
+    .loading-progress-bar {
+        height: 100%;
+        background: var(--gradient-primary);
+        border-radius: 2px;
+        transition: width 0.3s ease;
+        animation: mobile-shimmer 2s ease-in-out infinite;
+    }
+    
+    @keyframes mobile-shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    
+    .loading-tips {
+        font-size: var(--mobile-font-size-xs);
+        color: var(--text-secondary);
+        line-height: 1.4;
+    }
+    
+    /* Mobile table improvements */
+    .table-responsive {
+        border-radius: var(--mobile-border-radius);
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    
+    .table {
+        margin-bottom: 0;
+        font-size: var(--mobile-font-size-sm);
+    }
+    
+    .table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        padding: 12px 8px;
+        font-size: var(--mobile-font-size-xs);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .table td {
+        padding: 12px 8px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    
+    /* Mobile card improvements */
+    .card {
+        border: none;
+        border-radius: var(--mobile-border-radius);
+        box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        margin-bottom: 1rem;
+        overflow: hidden;
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-bottom: 1px solid #e9ecef;
+        padding: 1rem;
+        font-weight: 600;
+        font-size: var(--mobile-font-size-base);
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    /* Mobile form validation */
+    .is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+    }
+    
+    .is-valid {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+    }
+    
+    .invalid-feedback, .valid-feedback {
+        font-size: var(--mobile-font-size-xs);
+        margin-top: 4px;
+        padding-left: 16px;
+    }
+    
+    /* Mobile alerts */
+    .alert {
+        border-radius: var(--mobile-border-radius);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border: none;
+        font-size: var(--mobile-font-size-sm);
+        line-height: 1.4;
+    }
+    
+    .alert-success {
+        background: linear-gradient(135deg, rgba(46, 204, 113, 0.1) 0%, rgba(39, 174, 96, 0.1) 100%);
+        color: #1e7e34;
+    }
+    
+    .alert-warning {
+        background: linear-gradient(135deg, rgba(243, 156, 18, 0.1) 0%, rgba(230, 126, 34, 0.1) 100%);
+        color: #856404;
+    }
+    
+    .alert-danger {
+        background: linear-gradient(135deg, rgba(231, 76, 60, 0.1) 0%, rgba(192, 57, 43, 0.1) 100%);
+        color: #721c24;
+    }
+}
+
+/* Tablet optimizations */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .meal-plan-form {
+        padding: 2rem;
+    }
+    
+    .nutrition-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .action-buttons {
+        flex-direction: row;
+        justify-content: center;
+    }
+    
+    .action-buttons .btn {
+        width: auto;
+        flex: 1;
+        max-width: 200px;
+    }
+    
+    .modal-footer {
+        flex-direction: row;
+        justify-content: flex-end;
+    }
+    
+    .modal-footer .btn {
+        width: auto;
+    }
+}
+
+/* Large mobile landscape */
+@media (max-width: 767.98px) and (orientation: landscape) {
+    .hero-section {
+        min-height: 50vh;
+        padding: 1rem 0;
+    }
+    
+    .hero-section h1 {
+        font-size: 1.75rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .hero-section .lead {
+        font-size: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .loading-modal .modal-dialog {
+        min-height: calc(100vh - 1rem);
+    }
+    
+    .loading-content {
+        padding: 1.5rem;
+        max-width: 280px;
+    }
+    
+    .loading-icon {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 1rem;
+    }
+    
+    .loading-icon i {
+        font-size: 20px;
+    }
+}
+
+/* Extra small devices */
+@media (max-width: 479.98px) {
+    :root {
+        --mobile-padding: 12px;
+        --mobile-margin: 8px;
+    }
+    
+    .hero-section h1 {
+        font-size: 1.75rem;
+    }
+    
+    .meal-plan-form {
+        padding: 1rem;
+        margin: 0.5rem 0;
+    }
+    
+    .nutrition-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .loading-content {
+        padding: 1.5rem 1rem;
+        max-width: 280px;
+    }
+    
+    .meal-card-header,
+    .meal-card-body {
+        padding: 0.75rem;
+    }
+    
+    .action-buttons {
+        padding: 0.75rem;
+        gap: 8px;
+    }
+}
+
+/* Performance optimizations for mobile */
+@media (max-width: 767.98px) {
+    /* Reduce motion for better performance */
+    *, *::before, *::after {
+        animation-duration: 0.3s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.2s !important;
+    }
+    
+    /* Optimize scrolling */
+    .modal-body,
+    .table-responsive,
+    .meal-plan-results {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+    
+    /* Optimize rendering */
+    .card, .btn, .form-control, .modal-content {
+        transform: translateZ(0);
+        will-change: transform;
+    }
+}
+
+/* Dark mode support for mobile */
+@media (prefers-color-scheme: dark) and (max-width: 767.98px) {
+    .meal-plan-form,
+    .meal-plan-results,
+    .nutrition-summary,
+    .card {
+        background: #2d3748;
+        color: #e2e8f0;
+    }
+    
+    .meal-card-header,
+    .nutrition-summary {
+        background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+    }
+    
+    .form-control, .form-select {
+        background: #2d3748;
+        border-color: #4a5568;
+        color: #e2e8f0;
+    }
+    
+    .table th {
+        background: #2d3748;
+        color: #e2e8f0;
+    }
+    
+    .ingredient-list li {
+        border-color: #4a5568;
+    }
+    
+    .nutrition-item {
+        background: #1a202c;
+        color: #e2e8f0;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .btn, .form-control, .form-select, .card {
+        border: 2px solid currentColor;
+    }
+    
+    .btn:focus, .form-control:focus, .form-select:focus {
+        outline: 3px solid currentColor;
+        outline-offset: 2px;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    
+    .loading-icon,
+    .loading-progress-bar {
+        animation: none !important;
+    }
+}
