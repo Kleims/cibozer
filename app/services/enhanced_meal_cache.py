@@ -47,7 +47,8 @@ class EnhancedMealCache:
         
         # Hash long keys to avoid Redis key length limits
         if len(key_data) > 200:
-            key_hash = hashlib.md5(key_data.encode()).hexdigest()
+            # Using SHA256 for cache keys (not for security, just for hashing)
+            key_hash = hashlib.sha256(key_data.encode()).hexdigest()
             return f"{prefix}:hash:{key_hash}"
         
         return key_data
@@ -235,7 +236,7 @@ class EnhancedMealCache:
         """Preload commonly used meal templates into cache."""
         try:
             from mega_template_integration import MEGA_MEAL_TEMPLATES
-            from expanded_diet_templates import EXPANDED_DIET_MAPPING
+            from app.data.meal_templates import EXPANDED_DIET_MAPPING
             
             # Cache the full template collection
             template_cache_key = self._generate_cache_key(self.PREFIX_TEMPLATES, "mega_collection")
