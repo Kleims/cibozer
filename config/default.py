@@ -1,6 +1,10 @@
 """Default configuration settings."""
 import os
 from datetime import timedelta
+from dotenv import load_dotenv
+
+# Load .env file if it exists
+load_dotenv()
 
 class Config:
     """Base configuration."""
