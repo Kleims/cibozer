@@ -1,6 +1,7 @@
 """Meal plan related models."""
 
 import secrets
+import bcrypt
 from datetime import datetime, timezone
 
 from app.extensions import db
@@ -51,16 +52,24 @@ class SharedMealPlan(db.Model):
     __tablename__ = "shared_meal_plans"
 
     id = db.Column(db.Integer, primary_key=True)
-    creator_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
 
     # Share details
-    share_token = db.Column(db.String(32), unique=True, nullable=False)
+    share_token = db.Column(db.String(32), unique=True, nullable=False, default=lambda: secrets.token_urlsafe(16))
     title = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text)
+    
+    # Plan metadata
+    calorie_target = db.Column(db.Integer)
+    days_count = db.Column(db.Integer, default=1)
+    
+    # Sharing options
+    is_public = db.Column(db.Boolean, default=True)
+    allow_copying = db.Column(db.Boolean, default=True)
+    copy_count = db.Column(db.Integer, default=0)
 
     # Plan data
     meal_plan_data = db.Column(db.JSON, nullable=False)
-    total_calories = db.Column(db.Integer)
     diet_type = db.Column(db.String(50))
 
     # Privacy
@@ -78,17 +87,33 @@ class SharedMealPlan(db.Model):
     # Status
     is_active = db.Column(db.Boolean, default=True)
 
-    def increment_views(self):
+    def increment_view_count(self):
         """Increment view counter."""
         self.view_count += 1
+        from app.extensions import db
+        db.session.commit()
 
     def increment_downloads(self):
         """Increment download counter."""
         self.download_count += 1
+        from app.extensions import db
+        db.session.commit()
+        
+    def is_expired(self):
+        """Check if the shared plan has expired."""
+        if not self.expires_at:
+            return False
+        return datetime.now(timezone.utc) > self.expires_at
+        
+    def verify_password(self, password):
+        """Verify password for protected shares."""
+        if not self.password_hash:
+            return True
+        return bcrypt.checkpw(password.encode('utf-8'), self.password_hash.encode('utf-8'))
 
     def __repr__(self):
         """String representation."""
-        return f"<SharedMealPlan {self.share_token}>"
+        return f"<SharedMealPlan {self.share_token} - {self.title}>"
 
 
 class MealPlanShare(db.Model):

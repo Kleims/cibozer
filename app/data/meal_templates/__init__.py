@@ -7,6 +7,7 @@ from .dinner_templates import DINNER_EXPANSION_TEMPLATES
 from .snack_templates import SNACK_AND_DESSERT_TEMPLATES
 from .simple_templates import SIMPLE_EVERYDAY_MEALS
 from .expanded_templates import ADDITIONAL_MEAL_TEMPLATES, EXPANDED_DIET_MAPPING
+from .paleo_templates import PALEO_MEAL_TEMPLATES
 
 # Master collection of all meal templates
 MEGA_MEAL_TEMPLATES = {
@@ -16,7 +17,8 @@ MEGA_MEAL_TEMPLATES = {
     **DINNER_EXPANSION_TEMPLATES,
     **SNACK_AND_DESSERT_TEMPLATES,
     **SIMPLE_EVERYDAY_MEALS,
-    **ADDITIONAL_MEAL_TEMPLATES
+    **ADDITIONAL_MEAL_TEMPLATES,
+    **PALEO_MEAL_TEMPLATES
 }
 
 __all__ = [
@@ -28,5 +30,6 @@ __all__ = [
     'SNACK_AND_DESSERT_TEMPLATES',
     'SIMPLE_EVERYDAY_MEALS',
     'ADDITIONAL_MEAL_TEMPLATES',
-    'EXPANDED_DIET_MAPPING'
+    'EXPANDED_DIET_MAPPING',
+    'PALEO_MEAL_TEMPLATES'
 ]

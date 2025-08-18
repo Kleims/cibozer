@@ -1,17 +1,18 @@
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Ensure parent directory is in path for imports
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 """Tests for admin.py"""
 
 from unittest.mock import MagicMock, patch
 
-import admin
 import pytest
-from admin import admin_required
 from flask import session
 
 from app import create_app
+from app.routes.admin import admin_required
 
 
 class TestAdminDecorator:

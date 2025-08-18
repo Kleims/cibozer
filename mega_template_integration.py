@@ -10,15 +10,20 @@ import os
 # Add current directory to path
 sys.path.insert(0, os.getcwd())
 
-# Import all template collections
+# Import all template collections from consolidated location
 try:
-    from enhanced_meal_templates import ENHANCED_MEAL_TEMPLATES
-    from expanded_diet_templates import ADDITIONAL_MEAL_TEMPLATES, EXPANDED_DIET_MAPPING
-    from simple_everyday_meals import SIMPLE_EVERYDAY_MEALS
-    from breakfast_expansion_templates import BREAKFAST_EXPANSION_TEMPLATES
-    from lunch_expansion_templates import LUNCH_EXPANSION_TEMPLATES
-    from dinner_expansion_templates import DINNER_EXPANSION_TEMPLATES
-    from snack_and_dessert_templates import SNACK_AND_DESSERT_TEMPLATES
+    from app.data.meal_templates import (
+        ENHANCED_MEAL_TEMPLATES,
+        ADDITIONAL_MEAL_TEMPLATES,
+        EXPANDED_DIET_MAPPING,
+        SIMPLE_EVERYDAY_MEALS,
+        BREAKFAST_EXPANSION_TEMPLATES,
+        LUNCH_EXPANSION_TEMPLATES,
+        DINNER_EXPANSION_TEMPLATES,
+        SNACK_AND_DESSERT_TEMPLATES,
+        PALEO_MEAL_TEMPLATES,
+        MEGA_MEAL_TEMPLATES as CONSOLIDATED_MEGA_TEMPLATES
+    )
 except ImportError as e:
     print(f"Warning: Could not import all template collections: {e}")
     # Set empty defaults
@@ -29,19 +34,24 @@ except ImportError as e:
     LUNCH_EXPANSION_TEMPLATES = {}
     DINNER_EXPANSION_TEMPLATES = {}
     SNACK_AND_DESSERT_TEMPLATES = {}
+    PALEO_MEAL_TEMPLATES = {}
     EXPANDED_DIET_MAPPING = {}
+    CONSOLIDATED_MEGA_TEMPLATES = {}
 
 
 # ========== MASTER TEMPLATE COLLECTION ==========
 
-MEGA_MEAL_TEMPLATES = {
+# Use the pre-consolidated collection from app.data.meal_templates
+# This avoids duplication and ensures consistency
+MEGA_MEAL_TEMPLATES = CONSOLIDATED_MEGA_TEMPLATES if CONSOLIDATED_MEGA_TEMPLATES else {
     **ENHANCED_MEAL_TEMPLATES,        # Original enhanced templates
     **ADDITIONAL_MEAL_TEMPLATES,      # Additional variety templates
     **SIMPLE_EVERYDAY_MEALS,          # Simple everyday meals
     **BREAKFAST_EXPANSION_TEMPLATES,  # Massive breakfast expansion
     **LUNCH_EXPANSION_TEMPLATES,      # Comprehensive lunch options
     **DINNER_EXPANSION_TEMPLATES,     # Extensive dinner collection
-    **SNACK_AND_DESSERT_TEMPLATES     # Snacks and light desserts
+    **SNACK_AND_DESSERT_TEMPLATES,    # Snacks and light desserts
+    **PALEO_MEAL_TEMPLATES            # Comprehensive Paleo diet templates
 }
 
 # ========== ENHANCED DIET MAPPING WITH ALL OPTIONS ==========
@@ -214,6 +224,21 @@ MEGA_DIET_MAPPING = {
         ],
         "snack": [
             "hard_boiled_egg_snack", "bacon_wrapped_scallops", "cheese_and_crackers"
+        ]
+    },
+    
+    "paleo": {
+        "breakfast": [
+            "paleo_eggs_with_vegetables", "paleo_sweet_potato_hash", "paleo_smoothie_bowl"
+        ],
+        "lunch": [
+            "paleo_grilled_chicken_salad", "paleo_salmon_vegetable_bowl", "paleo_beef_lettuce_wraps"
+        ],
+        "dinner": [
+            "paleo_ribeye_asparagus", "paleo_herb_crusted_lamb", "paleo_coconut_curry_chicken"
+        ],
+        "snack": [
+            "paleo_almond_energy_balls", "paleo_veggie_chips"
         ]
     }
 }

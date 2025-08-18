@@ -10,8 +10,13 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 # Import modules to test
-from cibozer import CibozerVideoGenerator, MealPlanParameters, SlideGenerator, VideoConfig
+import sys
+import os
 
+# Add utilities to path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'utilities'))
+
+from cibozer import CibozerVideoGenerator, MealPlanParameters, SlideGenerator, VideoConfig
 from app_config import get_app_config
 
 config = get_app_config()

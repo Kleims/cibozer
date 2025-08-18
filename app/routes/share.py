@@ -59,16 +59,16 @@ def create_share():
 
         # Generate full share URL
         share_url = url_for(
-            "share.view_shared_plan", share_code=shared_plan.share_code, _external=True
+            "share.view_shared_plan", share_code=shared_plan.share_token, _external=True
         )
 
-        logger.info(f"User {current_user.id} created shared meal plan {shared_plan.share_code}")
+        logger.info(f"User {current_user.id} created shared meal plan {shared_plan.share_token}")
 
         return (
             jsonify(
                 {
                     "success": True,
-                    "share_code": shared_plan.share_code,
+                    "share_code": shared_plan.share_token,
                     "share_url": share_url,
                     "expires_at": (
                         shared_plan.expires_at.isoformat() if shared_plan.expires_at else None
@@ -89,16 +89,16 @@ def view_shared_plan(share_code):
     """View a shared meal plan"""
     try:
         # Find the shared plan
-        shared_plan = SharedMealPlan.query.filter_by(share_code=share_code).first()
+        shared_plan = SharedMealPlan.query.filter_by(share_token=share_code).first()
 
         if not shared_plan:
             flash("Shared meal plan not found", "error")
-            return redirect(url_for("index"))
+            return redirect(url_for("main.index"))
 
         # Check if expired
         if shared_plan.is_expired():
             flash("This shared meal plan has expired", "error")
-            return redirect(url_for("index"))
+            return redirect(url_for("main.index"))
 
         # Check if password protected
         if shared_plan.password_hash:
@@ -123,14 +123,14 @@ def view_shared_plan(share_code):
     except Exception as e:
         logger.error(f"Error viewing shared meal plan {share_code}: {str(e)}")
         flash("Error loading shared meal plan", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("main.index"))
 
 
 @share_bp.route("/<share_code>/verify", methods=["POST"])
 def verify_password(share_code):
     """Verify password for protected shared plans"""
     try:
-        shared_plan = SharedMealPlan.query.filter_by(share_code=share_code).first()
+        shared_plan = SharedMealPlan.query.filter_by(share_token=share_code).first()
 
         if not shared_plan:
             return jsonify({"error": "Shared plan not found"}), 404
@@ -151,7 +151,7 @@ def verify_password(share_code):
     except Exception as e:
         logger.error(f"Error verifying password for {share_code}: {str(e)}")
         flash("Error verifying password", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("main.index"))
 
 
 @share_bp.route("/<share_code>/copy", methods=["POST"])
@@ -159,7 +159,7 @@ def verify_password(share_code):
 def copy_shared_plan(share_code):
     """Copy a shared meal plan to user's account"""
     try:
-        shared_plan = SharedMealPlan.query.filter_by(share_code=share_code).first()
+        shared_plan = SharedMealPlan.query.filter_by(share_token=share_code).first()
 
         if not shared_plan:
             return jsonify({"error": "Shared plan not found"}), 404

@@ -3,12 +3,17 @@
 import unittest.mock as mock
 from unittest.mock import MagicMock, patch
 
-import change_tracker
 import pytest
+import sys
+import os
+
+# Add utilities to path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'utilities'))
+
+import change_tracker
 from change_tracker import (
     ChangeEvent,
     ChangeTracker,
-    EnhancedLaunchAutomation,
     calculate_health_score,
     generate_progress_report,
     get_file_hash,
@@ -16,8 +21,6 @@ from change_tracker import (
     get_metrics_history,
     get_recent_changes,
     load_iteration_count,
-    run_task_with_tracking,
-    run_with_tracking,
     save_iteration_count,
     setup_database,
     track_change,

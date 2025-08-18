@@ -403,7 +403,11 @@ def get_tracing_service() -> TracingService:
                 import atexit
 
                 def cleanup():
-                    _tracing_service.cleanup_old_data()
+                    try:
+                        _tracing_service.cleanup_old_data()
+                    except Exception:
+                        # Silently ignore errors during cleanup
+                        pass
 
                 atexit.register(cleanup)
 

@@ -16,12 +16,37 @@
     <!-- Custom CSS -->
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/touch-targets.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/accessibility.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/pwa-enhancements.css') }}" rel="stylesheet">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Cibozer">
+    <meta name="msapplication-TileColor" content="#2ecc71">
+    <meta name="msapplication-config" content="{{ url_for('static', filename='browserconfig.xml') }}">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ url_for('static', filename='icons/icon-152x152.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icons/icon-180x180.png') }}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icons/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='icons/favicon-16x16.png') }}">
     
     {% block head %}{% endblock %}
 </head>
 <body>
+    <!-- Skip Links for Accessibility -->
+    <a href="#main-content" class="sr-only sr-only-focusable skip-link">Skip to main content</a>
+    <a href="#navbar-nav" class="sr-only sr-only-focusable skip-link">Skip to navigation</a>
+    
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light">
+    <nav class="navbar navbar-expand-lg navbar-light" role="navigation" aria-label="Main navigation">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('main.index') }}">
                 <i class="fas fa-utensils me-2"></i>Cibozer
@@ -30,7 +55,7 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto" id="navbar-nav">
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('main.index') }}">Home</a>
                     </li>
@@ -101,7 +126,7 @@
     </div>
 
     <!-- Main Content -->
-    <main>
+    <main id="main-content" role="main">
         {% block content %}{% endblock %}
     </main>
 
@@ -125,6 +150,142 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Minified Cibozer Bundle (Production) -->
     <script src="{{ url_for('static', filename='js/dist/cibozer.min.js') }}"></script>
+    
+    <!-- PWA Service Worker Registration -->
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/static/sw.js')
+                .then((registration) => {
+                    console.log('✅ Service Worker registered successfully:', registration.scope);
+                    
+                    // Check for updates
+                    registration.addEventListener('updatefound', () => {
+                        const newWorker = registration.installing;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                // Show update notification
+                                showUpdateNotification();
+                            }
+                        });
+                    });
+                })
+                .catch((error) => {
+                    console.log('❌ Service Worker registration failed:', error);
+                });
+        });
+        
+        // Handle PWA install prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallPromotion();
+        });
+        
+        // Handle successful PWA installation
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA was installed');
+            hideInstallPromotion();
+            // Track installation event
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'pwa_install', {
+                    event_category: 'engagement',
+                    event_label: 'PWA Installation'
+                });
+            }
+        });
+    }
+    
+    function showUpdateNotification() {
+        if (!document.getElementById('update-notification')) {
+            const notification = document.createElement('div');
+            notification.id = 'update-notification';
+            notification.className = 'alert alert-info alert-dismissible position-fixed';
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 1060; max-width: 300px;';
+            notification.innerHTML = `
+                <strong>Update Available!</strong><br>
+                A new version of Cibozer is ready.
+                <button class="btn btn-sm btn-primary mt-2" onclick="updateApp()">Update Now</button>
+                <button type="button" class="btn-close" onclick="dismissUpdate()"></button>
+            `;
+            document.body.appendChild(notification);
+        }
+    }
+    
+    function updateApp() {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistration().then((registration) => {
+                if (registration && registration.waiting) {
+                    registration.waiting.postMessage({ action: 'skipWaiting' });
+                    window.location.reload();
+                }
+            });
+        }
+    }
+    
+    function dismissUpdate() {
+        const notification = document.getElementById('update-notification');
+        if (notification) {
+            notification.remove();
+        }
+    }
+    
+    function showInstallPromotion() {
+        if (!document.getElementById('install-prompt') && !localStorage.getItem('pwa-install-dismissed')) {
+            const prompt = document.createElement('div');
+            prompt.id = 'install-prompt';
+            prompt.className = 'alert alert-success alert-dismissible position-fixed';
+            prompt.style.cssText = 'bottom: 20px; left: 20px; right: 20px; z-index: 1060; max-width: 400px; margin: 0 auto;';
+            prompt.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-mobile-alt me-2"></i>
+                    <div class="flex-grow-1">
+                        <strong>Install Cibozer App</strong><br>
+                        <small>Get quick access and offline features</small>
+                    </div>
+                    <button class="btn btn-sm btn-success me-2" onclick="installPWA()">Install</button>
+                    <button type="button" class="btn-close" onclick="dismissInstall()"></button>
+                </div>
+            `;
+            document.body.appendChild(prompt);
+        }
+    }
+    
+    function installPWA() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('✅ User accepted the install prompt');
+                } else {
+                    console.log('❌ User dismissed the install prompt');
+                    localStorage.setItem('pwa-install-dismissed', 'true');
+                }
+                deferredPrompt = null;
+                hideInstallPromotion();
+            });
+        }
+    }
+    
+    function dismissInstall() {
+        localStorage.setItem('pwa-install-dismissed', 'true');
+        hideInstallPromotion();
+    }
+    
+    function hideInstallPromotion() {
+        const prompt = document.getElementById('install-prompt');
+        if (prompt) {
+            prompt.remove();
+        }
+    }
+    
+    // Check if running as PWA
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        document.body.classList.add('pwa-mode');
+        console.log('✅ Running as PWA');
+    }
+    </script>
     
     {% block scripts %}{% endblock %}
 </body>

@@ -5,12 +5,12 @@
 {% block content %}
 <div class="container py-4">
     <!-- Welcome Header -->
-    <div class="row mb-4">
+    <header class="row mb-4">
         <div class="col-12">
             <div class="dashboard-header">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h1 class="mb-1">Welcome back, {{ current_user.full_name }}! 👋</h1>
+                        <h1 class="mb-1">Welcome back, {{ current_user.full_name }}! <span aria-hidden="true">👋</span></h1>
                         <p class="text-muted mb-0">Ready to create some amazing meal plans?</p>
                     </div>
                     <div class="user-credits">
@@ -23,13 +23,13 @@
                 </div>
             </div>
         </div>
-    </div>
+    </header>
 
     <!-- Progress Tracking Section -->
-    <div class="row mb-4">
+    <section class="row mb-4" aria-label="Your progress tracking">
         <div class="col-12">
             <div class="progress-section">
-                <h3 class="mb-3">🎯 Your Progress</h3>
+                <h2 class="mb-3"><span aria-hidden="true">🎯</span> Your Progress</h2>
                 
                 <!-- Progress Overview -->
                 <div class="row g-3 mb-4">
@@ -525,6 +525,7 @@
     }
 }
 </style>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

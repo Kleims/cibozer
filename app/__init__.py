@@ -84,7 +84,7 @@ def register_blueprints(app):
     from app.routes.main import main_bp
     from app.routes.monitoring import monitoring_bp
     from app.routes.onboarding import onboarding_bp
-    from app.routes.payment import payments_bp as payment_bp
+    from app.routes.payment import payments_bp, payment_bp
     from app.routes.retention import retention_bp
     from app.routes.share import share_bp
     from app.routes.sla import sla_bp
@@ -93,7 +93,8 @@ def register_blueprints(app):
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(admin_bp, url_prefix="/admin")
-    app.register_blueprint(payment_bp, url_prefix="/payment")
+    app.register_blueprint(payments_bp)
+    app.register_blueprint(payment_bp)
     app.register_blueprint(share_bp, url_prefix="/share")
     app.register_blueprint(onboarding_bp)
     app.register_blueprint(retention_bp)
@@ -241,23 +242,32 @@ def register_shutdown_handlers(app):
     def cleanup_handler():
         """Cleanup resources on shutdown."""
         try:
-            # Close database connections
-            if hasattr(db, "session"):
-                db.session.close()
-                app.logger.info("Database connections closed")
+            # Only attempt cleanup if we're in an application context
+            # or if the app is available
+            with app.app_context():
+                # Close database connections
+                if hasattr(db, "session"):
+                    db.session.close()
+                    app.logger.info("Database connections closed")
 
-            # Close file handlers
-            for handler in app.logger.handlers:
-                if hasattr(handler, "close"):
-                    handler.close()
+                # Close file handlers
+                for handler in app.logger.handlers:
+                    if hasattr(handler, "close"):
+                        handler.close()
 
-            app.logger.info("Application shutdown complete")
+                app.logger.info("Application shutdown complete")
         except Exception as e:
-            print(f"Error during cleanup: {e}")
+            # Silently ignore context errors during shutdown
+            if "application context" not in str(e):
+                print(f"Error during cleanup: {e}")
 
     def signal_handler(signum, frame):
         """Handle termination signals."""
-        app.logger.info(f"Received signal {signum}, shutting down gracefully...")
+        try:
+            with app.app_context():
+                app.logger.info(f"Received signal {signum}, shutting down gracefully...")
+        except:
+            pass
         cleanup_handler()
         exit(0)
 

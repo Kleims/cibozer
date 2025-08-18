@@ -33,9 +33,31 @@ class EmailService:
         self, to: str, subject: str, html_body: str, text_body: Optional[str] = None
     ) -> bool:
         """Send an email with error handling."""
+        # Check if we're in console mode
+        email_mode = os.getenv('EMAIL_MODE', 'smtp').lower()
+        
+        if email_mode == 'console':
+            # Use console email service for development
+            from app.services.console_email_service import console_email
+            return console_email.send_email(
+                to=to,
+                subject=subject,
+                html_body=html_body,
+                text_body=text_body,
+                from_email=current_app.config.get("MAIL_DEFAULT_SENDER")
+            )
+        
         if not self.enabled:
-            current_app.logger.warning("Email not configured - email not sent")
-            return False
+            # Fallback to console if email not configured
+            current_app.logger.warning("Email not configured - using console output")
+            from app.services.console_email_service import console_email
+            return console_email.send_email(
+                to=to,
+                subject=subject,
+                html_body=html_body,
+                text_body=text_body,
+                from_email=current_app.config.get("MAIL_DEFAULT_SENDER")
+            )
 
         try:
             msg = Message(
@@ -52,11 +74,19 @@ class EmailService:
 
         except Exception as e:
             current_app.logger.error(f"Failed to send email to {to}: {str(e)}")
-            return False
+            # Fallback to console on error
+            from app.services.console_email_service import console_email
+            return console_email.send_email(
+                to=to,
+                subject=subject,
+                html_body=html_body,
+                text_body=text_body,
+                from_email=current_app.config.get("MAIL_DEFAULT_SENDER")
+            )
 
     def send_welcome_email(self, user_email: str, user_name: str) -> bool:
         """Send welcome email to new user."""
-        subject = "🎉 Welcome to Cibozer - Your AI Meal Planning Journey Starts Now!"
+        subject = "Welcome to Cibozer - Your AI Meal Planning Journey Starts Now!"
 
         html_body = f"""
         <!DOCTYPE html>
@@ -74,31 +104,31 @@ class EmailService:
         </head>
         <body>
             <div class="header">
-                <h1>🍽️ Welcome to Cibozer!</h1>
+                <h1>Welcome to Cibozer!</h1>
                 <p>Your personalized meal planning adventure begins now</p>
             </div>
             
             <div class="content">
-                <h2>Hi {user_name}! 👋</h2>
+                <h2>Hi {user_name}!</h2>
                 
                 <p>We're thrilled you've joined the Cibozer community! You've just unlocked the power of AI-driven meal planning that will transform how you approach healthy eating.</p>
                 
                 <p><strong>Here's what you can do right now:</strong></p>
                 <ul>
-                    <li>🎯 <strong>Create your first meal plan</strong> - Takes less than 2 minutes</li>
-                    <li>📱 <strong>Generate plans for any diet</strong> - Keto, Vegan, High Protein, and more</li>
-                    <li>🏪 <strong>Get realistic portions</strong> - Kitchen-friendly measurements you can actually use</li>
-                    <li>📋 <strong>Export shopping lists</strong> - Never forget an ingredient again</li>
+                    <li><strong>Create your first meal plan</strong> - Takes less than 2 minutes</li>
+                    <li><strong>Generate plans for any diet</strong> - Keto, Vegan, High Protein, and more</li>
+                    <li><strong>Get realistic portions</strong> - Kitchen-friendly measurements you can actually use</li>
+                    <li><strong>Export shopping lists</strong> - Never forget an ingredient again</li>
                 </ul>
                 
                 <div style="text-align: center;">
                     <a href="http://localhost:5000/create" class="cta-button">
-                        🚀 Create Your First Meal Plan
+                        Create Your First Meal Plan
                     </a>
                 </div>
                 
                 <div class="tips">
-                    <h3>💡 Pro Tips for Success:</h3>
+                    <h3>Pro Tips for Success:</h3>
                     <ul>
                         <li><strong>Start small:</strong> Try a 3-day plan first to get familiar</li>
                         <li><strong>Be specific:</strong> Choose your exact calorie target for better results</li>

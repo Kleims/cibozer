@@ -18,6 +18,8 @@ from app.models import Payment, PricingPlan, User, UsageLog, db
 
 # Local application imports
 from app_config import get_app_config
+from app.utils.input_validator import InputValidator, validate_payment_request
+from app.utils.enhanced_rate_limiter import limit_payment
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -155,14 +157,18 @@ def track_conversion_event(user_id, event_type, metadata=None):
 
 @payments_bp.route("/create-checkout-session", methods=["POST"])
 @login_required
+@limit_payment('checkout')
 def create_checkout_session():
     """Create Stripe checkout session with enhanced conversion tracking"""
     try:
         data = request.get_json()
-        plan = data.get("plan", "pro")
-        source = data.get("source", "unknown")  # Track conversion source
-        discount_code = data.get("discount_code")  # Optional discount
-
+        
+        # Validate and sanitize input
+        validator = InputValidator()
+        plan = validator.sanitize_string(data.get("plan", "pro"), 20)
+        source = validator.sanitize_string(data.get("source", "unknown"), 50)
+        discount_code = validator.sanitize_string(data.get("discount_code"), 50)
+        
         if plan not in ["pro", "premium"]:
             return jsonify({"error": "Invalid plan selected"}), 400
 
@@ -174,29 +180,61 @@ def create_checkout_session():
             "days_since_signup": (datetime.now(timezone.utc) - current_user.created_at).days
         })
 
-        # Check if Stripe is configured
-        if not STRIPE_AVAILABLE or not stripe.api_key or stripe.api_key.startswith("sk_your_"):
-            logger.warning("Stripe not configured - using test mode")
-            # Simulate successful upgrade for testing
-            current_user.subscription_tier = plan
-            current_user.subscription_status = "active"
-            current_user.credits_balance = -1  # Unlimited
-            current_user.subscription_end_date = datetime.now(timezone.utc) + timedelta(days=30)
-            db.session.commit()
-
-            # Track test conversion
-            track_conversion_event(current_user.id, "converted_test_mode", {
-                "plan": plan,
-                "source": source
-            })
-
-            return jsonify(
-                {
-                    "success": True,
-                    "test_mode": True,
-                    "message": f"Test mode: Upgraded to {plan.title()} plan",
-                }
+        # Check if we're in test mode
+        test_mode = (
+            not STRIPE_AVAILABLE or 
+            not stripe.api_key or 
+            stripe.api_key.startswith("sk_test_") or
+            stripe.api_key.startswith("sk_your_") or
+            os.getenv('STRIPE_TEST_MODE', 'false').lower() == 'true'
+        )
+        
+        if test_mode:
+            logger.info("Using TEST MODE for payment processing")
+            
+            # Use test payment provider
+            from app.services.test_payment_provider import test_provider
+            
+            # Create or get test customer
+            if not current_user.stripe_customer_id:
+                customer = test_provider.create_customer(
+                    email=current_user.email,
+                    name=current_user.full_name,
+                    metadata={'user_id': current_user.id}
+                )
+                current_user.stripe_customer_id = customer['id']
+                db.session.commit()
+            
+            # Create test checkout session
+            session = test_provider.create_checkout_session(
+                customer=current_user.stripe_customer_id,
+                price_id=f"price_test_{plan}",
+                success_url=request.host_url + f"payment/test-success?plan={plan}",
+                cancel_url=request.host_url + f"payment/cancelled?plan={plan}",
+                metadata={'user_id': current_user.id, 'plan': plan},
+                trial_days=7 if (datetime.now(timezone.utc) - current_user.created_at).days <= 7 else 0
             )
+            
+            # Store session for completion
+            session["pending_checkout"] = {
+                "session_id": session['id'],
+                "plan": plan,
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            
+            # Track test conversion attempt
+            track_conversion_event(current_user.id, "checkout_started_test_mode", {
+                "plan": plan,
+                "source": source,
+                "session_id": session['id']
+            })
+            
+            return jsonify({
+                "checkout_url": session['url'],
+                "session_id": session['id'],
+                "test_mode": True,
+                "message": "TEST MODE: Use card 4242 4242 4242 4242"
+            })
 
         # Get or create Stripe customer with enhanced metadata
         if not current_user.stripe_customer_id:
@@ -662,6 +700,113 @@ def payment_success():
             logger.error(f"Error verifying payment success: {e}")
     
     return redirect(url_for("main.dashboard", upgraded="true", plan=plan))
+
+@payment_bp.route("/test-checkout/<session_id>")
+@login_required
+def test_checkout(session_id):
+    """Test checkout page for development mode."""
+    from app.services.test_payment_provider import test_provider
+    from flask import render_template_string
+    
+    try:
+        # Get session details
+        session = test_provider.retrieve_checkout_session(session_id)
+        plan = session.get('plan', 'unknown')
+        amount = session.get('amount_total', 0)
+        
+        # Simple inline template for test checkout
+        template = '''
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Test Checkout - Cibozer</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+                .checkout-container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+                h1 { color: #2ECC71; }
+                .plan-info { background: #e8f5e9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+                .test-notice { background: #fff3cd; padding: 15px; border-radius: 5px; margin: 20px 0; border: 2px solid #ffc107; }
+                .btn { background: #2ECC71; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; text-decoration: none; display: inline-block; }
+                .btn:hover { background: #27AE60; }
+                .btn-cancel { background: #95a5a6; margin-left: 10px; }
+                .test-cards { background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0; }
+                .card-number { font-family: monospace; font-size: 18px; color: #2c3e50; }
+            </style>
+        </head>
+        <body>
+            <div class="checkout-container">
+                <h1>🧪 Test Checkout</h1>
+                
+                <div class="test-notice">
+                    <strong>⚠️ TEST MODE ACTIVE</strong><br>
+                    This is a simulated checkout. No real payment will be processed.
+                </div>
+                
+                <div class="plan-info">
+                    <h2>{{ plan|upper }} Plan</h2>
+                    <p>Price: <strong>${{ "%.2f"|format(amount) }}/month</strong></p>
+                </div>
+                
+                <div class="test-cards">
+                    <p><strong>Test Card Numbers:</strong></p>
+                    <p>✅ Success: <span class="card-number">4242 4242 4242 4242</span></p>
+                    <p>Any expiry date, any CVC, any ZIP</p>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <a href="{{ url_for('payment.test_payment_success', plan=plan, session_id=session_id) }}" class="btn">
+                        Complete Test Payment
+                    </a>
+                    <a href="{{ url_for('payment.payment_cancelled', plan=plan) }}" class="btn btn-cancel">
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </body>
+        </html>
+        '''
+        
+        return render_template_string(
+            template,
+            session_id=session_id,
+            plan=plan,
+            amount=amount / 100,  # Convert cents to dollars
+            url_for=url_for
+        )
+    except Exception as e:
+        flash(f"Invalid checkout session: {str(e)}", "error")
+        return redirect(url_for('main.dashboard'))
+
+@payment_bp.route("/test-success")
+@login_required
+def test_payment_success():
+    """Handle successful test payment."""
+    from app.services.test_payment_provider import test_provider
+    
+    plan = request.args.get('plan', 'pro')
+    session_id = request.args.get('session_id')
+    
+    # Update user subscription
+    current_user.subscription_tier = plan
+    current_user.subscription_status = 'active'
+    current_user.subscription_end_date = datetime.now(timezone.utc) + timedelta(days=30)
+    
+    # Set credits based on plan
+    if plan == 'pro':
+        current_user.credits_balance = 100
+    elif plan == 'premium':
+        current_user.credits_balance = 500
+    
+    db.session.commit()
+    
+    # Track conversion
+    track_conversion_event(current_user.id, "converted_test_mode", {
+        "plan": plan,
+        "session_id": session_id
+    })
+    
+    flash(f"🎉 TEST MODE: Successfully upgraded to {plan.title()} plan!", "success")
+    return redirect(url_for('main.dashboard'))
 
 @payments_bp.route("/cancelled")
 @login_required

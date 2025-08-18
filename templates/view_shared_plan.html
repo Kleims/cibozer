@@ -7,9 +7,9 @@
     <div class="row">
         <div class="col-lg-8 mx-auto">
             <!-- Share Header -->
-            <div class="card shadow-sm mb-4">
+            <header class="card shadow-sm mb-4">
                 <div class="card-body">
-                    <h2 class="card-title">{{ (shared_plan.title or 'Shared Meal Plan')|e }}</h2>
+                    <h1 class="card-title">{{ (shared_plan.title or 'Shared Meal Plan')|e }}</h1>
                     {% if shared_plan.description %}
                     <p class="text-muted">{{ shared_plan.description|e }}</p>
                     {% endif %}
@@ -28,7 +28,7 @@
                     </div>
                     
                     <!-- Meal Plan Stats -->
-                    <div class="mt-3 p-3 bg-light rounded">
+                    <section class="mt-3 p-3 bg-light rounded" aria-label="Meal Plan Statistics">
                         <div class="row text-center">
                             {% if shared_plan.calorie_target %}
                             <div class="col">
@@ -53,47 +53,49 @@
                                 <small class="text-muted">Views</small>
                             </div>
                         </div>
-                    </div>
+                    </section>
                     
                     <!-- Action Buttons -->
                     {% if current_user.is_authenticated and shared_plan.allow_copying %}
                     <div class="mt-3">
-                        <button class="btn btn-primary" onclick="copyMealPlan()">
-                            <i class="fas fa-copy"></i> Copy to My Plans
+                        <button class="btn btn-primary" onclick="copyMealPlan()" aria-label="Copy this meal plan to your account">
+                            <i class="fas fa-copy" aria-hidden="true"></i> Copy to My Plans
                         </button>
                     </div>
                     {% elif not current_user.is_authenticated and shared_plan.allow_copying %}
                     <div class="mt-3">
-                        <a href="{{ url_for('auth.login', next=request.url) }}" class="btn btn-primary">
-                            <i class="fas fa-sign-in-alt"></i> Login to Copy Plan
+                        <a href="{{ url_for('auth.login', next=request.url) }}" class="btn btn-primary" aria-label="Login to copy this meal plan">
+                            <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login to Copy Plan
                         </a>
                     </div>
                     {% endif %}
                 </div>
-            </div>
+            </header>
             
             <!-- Meal Plan Content -->
-            <div class="card shadow-sm">
+            <article class="card shadow-sm">
                 <div class="card-header">
-                    <h3 class="mb-0">Meal Plan Details</h3>
+                    <h2 class="mb-0">Meal Plan Details</h2>
                 </div>
                 <div class="card-body">
-                    <div id="meal-plan-content">
+                    <div id="meal-plan-content" role="region" aria-label="Meal plan content">
                         <!-- Meal plan will be rendered here -->
                     </div>
                 </div>
-            </div>
+            </article>
             
             <!-- Share Link -->
-            <div class="mt-4 text-center">
+            <section class="mt-4 text-center" aria-label="Share this meal plan">
+                <h3 class="sr-only">Share Options</h3>
                 <p class="text-muted">Share this meal plan:</p>
                 <div class="input-group" style="max-width: 500px; margin: 0 auto;">
-                    <input type="text" class="form-control" id="share-url" value="{{ request.url|e }}" readonly>
-                    <button class="btn btn-outline-secondary" onclick="copyShareLink()">
-                        <i class="fas fa-copy"></i> Copy Link
+                    <label for="share-url" class="sr-only">Meal plan share URL</label>
+                    <input type="text" class="form-control" id="share-url" value="{{ request.url|e }}" readonly aria-label="Share URL">
+                    <button class="btn btn-outline-secondary" onclick="copyShareLink()" aria-label="Copy share link to clipboard">
+                        <i class="fas fa-copy" aria-hidden="true"></i> Copy Link
                     </button>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </div>

@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(python:*)",
+      "Bash(for file in app/routes/*.py)",
+      "Bash(done)"
     ],
     "deny": [],
     "ask": []

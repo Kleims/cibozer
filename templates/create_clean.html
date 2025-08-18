@@ -7,26 +7,29 @@
     <div class="row justify-content-center">
         <div class="col-lg-8">
             <div class="form-card">
-                <h2 class="mb-4 text-center">
-                    <i class="fas fa-magic me-2"></i>Create Your Meal Plan
-                </h2>
+                <header class="mb-4 text-center">
+                    <h1>
+                        <i class="fas fa-magic me-2" aria-hidden="true"></i>Create Your Meal Plan
+                    </h1>
+                </header>
                 
-                <form id="mealPlanForm">
+                <form id="mealPlanForm" role="form" aria-label="Meal plan creation form">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                     
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="calories" class="form-label">
-                                    Daily Calories
-                                    <i class="fas fa-info-circle text-muted" data-bs-toggle="tooltip" 
-                                       title="Average adult needs 1800-2400 calories. Higher for active people, lower for weight loss."></i>
-                                </label>
+                    <section aria-label="Basic meal plan settings">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="calories" class="form-label">
+                                        Daily Calories
+                                        <i class="fas fa-info-circle text-muted" data-bs-toggle="tooltip" 
+                                           title="Average adult needs 1800-2400 calories. Higher for active people, lower for weight loss." aria-hidden="true"></i>
+                                    </label>
                                 <div class="input-group">
                                     <input type="number" class="form-control" id="calories" name="calories" 
                                            min="800" max="6000" value="2000" required>
-                                    <button type="button" class="btn btn-outline-secondary" id="calcCalories">
-                                        <i class="fas fa-calculator"></i> Calculate
+                                    <button type="button" class="btn btn-outline-secondary" id="calcCalories" aria-label="Calculate recommended calories">
+                                        <i class="fas fa-calculator" aria-hidden="true"></i> Calculate
                                     </button>
                                 </div>
                                 <small class="form-text text-muted">
@@ -45,14 +48,16 @@
                                 </select>
                             </div>
                         </div>
-                    </div>
+                        </div>
+                    </section>
                     
-                    <div class="form-group">
-                        <label class="form-label">
-                            Diet Type
-                            <i class="fas fa-info-circle text-muted" data-bs-toggle="tooltip" 
-                               title="Choose the diet that best matches your eating preferences and health goals."></i>
-                        </label>
+                    <section class="form-group" aria-label="Diet type selection">
+                        <fieldset>
+                            <legend class="form-label">
+                                Diet Type
+                                <i class="fas fa-info-circle text-muted" data-bs-toggle="tooltip" 
+                                   title="Choose the diet that best matches your eating preferences and health goals." aria-hidden="true"></i>
+                            </legend>
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-check">
@@ -107,9 +112,11 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+                        </fieldset>
+                    </section>
                     
-                    <div class="row">
+                    <section aria-label="Advanced meal settings">
+                        <div class="row">
                         <div class="col-md-8">
                             <div class="form-group">
                                 <label for="meal_structure" class="form-label">
@@ -140,14 +147,16 @@
                         </div>
                     </div>
                     
-                    <div class="text-center">
-                        <button type="button" class="btn btn-outline-info me-3" onclick="startWizard()">
-                            <i class="fas fa-question-circle me-2"></i>Need Help?
+                    </section>
+                    
+                    <section class="text-center" aria-label="Form actions">
+                        <button type="button" class="btn btn-outline-info me-3" onclick="startWizard()" aria-label="Get help with meal planning">
+                            <i class="fas fa-question-circle me-2" aria-hidden="true"></i>Need Help?
                         </button>
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="fas fa-magic me-2"></i>Generate Meal Plan
+                        <button type="submit" class="btn btn-primary btn-lg" aria-label="Generate your personalized meal plan">
+                            <i class="fas fa-magic me-2" aria-hidden="true"></i>Generate Meal Plan
                         </button>
-                    </div>
+                    </section>
                 </form>
             </div>
         </div>
