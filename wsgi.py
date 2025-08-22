@@ -40,18 +40,27 @@ if flask_env == 'production':
     # Ensure all critical environment variables are set
     required_vars = [
         'SECRET_KEY',
-        'DATABASE_URL', 
+        'DATABASE_URL'
+    ]
+    
+    # Optional mail config for production
+    optional_vars = [
         'MAIL_SERVER',
-        'MAIL_USERNAME',
+        'MAIL_USERNAME', 
         'MAIL_PASSWORD'
     ]
     
     missing_vars = [var for var in required_vars if not os.environ.get(var)]
+    missing_optional = [var for var in optional_vars if not os.environ.get(var)]
     
     if missing_vars:
         error_msg = f"Missing required environment variables for production: {', '.join(missing_vars)}"
         print(f"ERROR: {error_msg}")
         raise ValueError(error_msg)
+    
+    if missing_optional:
+        print(f"WARNING: Missing optional environment variables: {', '.join(missing_optional)}")
+        print("   Email features will be disabled")
     
     print("OK: Production environment validation passed")
 
